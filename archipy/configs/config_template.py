@@ -29,6 +29,9 @@ __lazy_modules__ = [
 from archipy.configs.sections.auth import (
     AuthConfig,
 )
+from archipy.configs.sections.bale import (
+    BaleConfig,
+)
 from archipy.configs.sections.elasticsearch import (
     ElasticsearchConfig,
 )
@@ -95,6 +98,7 @@ from archipy.configs.sections.vault import (
 
 __all__ = [
     "AuthConfig",
+    "BaleConfig",
     "DatetimeConfig",
     "ElasticsearchConfig",
     "EmailConfig",
