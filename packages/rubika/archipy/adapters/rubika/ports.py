@@ -6,9 +6,6 @@ from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from archipy.models.types.rubika_types import RubikaChatKeypadType, RubikaFileType
-
-if TYPE_CHECKING:
     from archipy.models.dtos.rubika import (
         EndpointUpdateResponseDTO,
         FileDownloadResponseDTO,
@@ -30,6 +27,7 @@ if TYPE_CHECKING:
         UpdateBotEndpointsRequestDTO,
         UploadUrlResponseDTO,
     )
+    from archipy.models.types.rubika_types import RubikaChatKeypadType, RubikaFileType
 
 
 class RubikaBotPort(ABC):
@@ -145,6 +143,10 @@ class RubikaBotPort(ABC):
         """Lift a ban on a group or channel member."""
         raise NotImplementedError
 
+    @abstractmethod
+    def close(self) -> None:
+        """Close the underlying HTTP client."""
+
 
 class AsyncRubikaBotPort(ABC):
     """Contract for an asynchronous Rubika messaging bot client.
@@ -256,3 +258,7 @@ class AsyncRubikaBotPort(ABC):
     async def unban_chat_member(self, chat_id: str, user_id: str) -> None:
         """Lift a ban on a group or channel member."""
         raise NotImplementedError
+
+    @abstractmethod
+    async def aclose(self) -> None:
+        """Close the underlying HTTP client."""

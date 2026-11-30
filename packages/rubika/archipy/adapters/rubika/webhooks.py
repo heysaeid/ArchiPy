@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any
 
 from pydantic import ValidationError
 
@@ -11,7 +10,7 @@ from archipy.models.dtos.rubika import RubikaInlineMessage, RubikaUpdate
 from archipy.models.errors import InvalidArgumentError
 
 
-def parse_update(body: Mapping[str, Any]) -> RubikaUpdate:
+def parse_update(body: Mapping[str, object]) -> RubikaUpdate:
     """Parse the body of a ``receiveUpdate`` webhook request.
 
     Args:
@@ -32,7 +31,7 @@ def parse_update(body: Mapping[str, Any]) -> RubikaUpdate:
         raise InvalidArgumentError(argument_name="body.update") from e
 
 
-def parse_inline_message(body: Mapping[str, Any]) -> RubikaInlineMessage:
+def parse_inline_message(body: Mapping[str, object]) -> RubikaInlineMessage:
     """Parse the body of a ``receiveInlineMessage`` webhook request.
 
     Args:

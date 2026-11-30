@@ -165,11 +165,11 @@ Feature: Bale Messenger bot adapter
       | sync  |
       | async |
 
-  Scenario Outline: Map an HTTP server failure to unavailable
+  Scenario Outline: Map an HTTP server failure to service unavailable
     Given a <kind> Bale adapter with a fake token
     And the Bale API fails "getMe" with HTTP 500
     When I request the Bale bot identity
-    Then the Bale call fails with "UnavailableError"
+    Then the Bale call fails with "ServiceUnavailableError"
 
     Examples:
       | kind  |
@@ -184,11 +184,38 @@ Feature: Bale Messenger bot adapter
     Given I try to create a Bale config with base URL "http://tapi.bale.ai"
     Then the Bale config is rejected
 
-  Scenario Outline: Map an invalid token to an unauthenticated error
+  Scenario Outline: Preserve message text whitespace
+    Given a <kind> Bale adapter with a fake token
+    And the Bale API acknowledges messages with id 42
+    When I send " hello " to Bale chat 7
+    Then the Bale request body has chat id 7 and text " hello "
+
+    Examples:
+      | kind  |
+      | sync  |
+      | async |
+
+  Scenario: Build a disabled inline button without an action
+    Given I build a disabled Bale inline button "Sold out"
+    Then the Bale disabled button has no action
+
+  Scenario Outline: Map an invalid token to an invalid token error
     Given a <kind> Bale adapter with a fake token
     And the Bale API rejects "getMe" as unauthorized
     When I request the Bale bot identity
-    Then the Bale call fails with "UnauthenticatedError"
+    Then the Bale call fails with "InvalidTokenError"
+
+    Examples:
+      | kind  |
+      | sync  |
+      | async |
+
+  Scenario Outline: Surface the retry delay of a flood response
+    Given a <kind> Bale adapter with a fake token
+    And the Bale API floods "sendMessage" for 30 seconds
+    When I send "hello" to Bale chat 7
+    Then the Bale call fails with "RateLimitExceededError"
+    And the Bale error carries retry after 30
 
     Examples:
       | kind  |
@@ -207,18 +234,18 @@ Feature: Bale Messenger bot adapter
       | sync  |
       | async |
 
-  Scenario Outline: Map network failures to unavailable
+  Scenario Outline: Map network failures to network errors
     Given a <kind> Bale adapter with a fake token
     And the Bale API is unreachable
     When I request the Bale bot identity
-    Then the Bale call fails with "UnavailableError"
+    Then the Bale call fails with "NetworkError"
 
     Examples:
       | kind  |
       | sync  |
       | async |
 
-  Scenario Outline: Map a malformed response to an internal error
+  Scenario Outline: Map a malformed response to a bad gateway error
     Given a <kind> Bale adapter with a fake token
     And the Bale API answers "getMe" with JSON:
       """
@@ -227,7 +254,7 @@ Feature: Bale Messenger bot adapter
       }
       """
     When I request the Bale bot identity
-    Then the Bale call fails with "InternalError"
+    Then the Bale call fails with "BadGatewayError"
 
     Examples:
       | kind  |

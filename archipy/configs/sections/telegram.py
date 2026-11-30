@@ -1,6 +1,6 @@
 """Telegram Bot API configuration."""
 
-from pydantic import BaseModel, ConfigDict, Field, SecretStr
+from pydantic import BaseModel, ConfigDict, Field, HttpUrl, SecretStr
 
 
 class TelegramConfig(BaseModel):
@@ -12,12 +12,12 @@ class TelegramConfig(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    BOT_TOKEN: SecretStr | None = Field(
+    TOKEN: SecretStr | None = Field(
         default=None,
         description="Bot token issued by @BotFather; keep it out of source control",
     )
-    BASE_URL: str = Field(
-        default="https://api.telegram.org",
+    BASE_URL: HttpUrl = Field(
+        default=HttpUrl("https://api.telegram.org"),
         description="Bot API base URL; point it at a local Bot API server for self-hosted deployments",
     )
     TIMEOUT: float = Field(default=30.0, gt=0, description="Timeout in seconds for Bot API requests")
@@ -45,9 +45,9 @@ class TelegramConfig(BaseModel):
             "Path to a CA bundle used to verify the Bot API server certificate (ignored when VERIFY_SSL is False)"
         ),
     )
-    PROXY: str | None = Field(
+    PROXIES: dict[str, str] | None = Field(
         default=None,
-        description="Proxy URL for Bot API requests, for example http://proxy:3128",
+        description="Optional HTTP/HTTPS/SOCKS proxy settings; the first configured scheme is used",
     )
     MAX_CONNECTIONS: int = Field(default=10, gt=0, description="Maximum number of concurrent HTTP connections")
     MAX_KEEPALIVE_CONNECTIONS: int = Field(

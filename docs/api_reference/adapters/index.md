@@ -56,7 +56,7 @@ package per adapter)
 | ScyllaDB         | 🟢 Stable | Production-ready |
 | Elasticsearch    | 🟢 Stable | Production-ready |
 | Temporal         | 🟢 Stable | Production-ready |
-| Telegram         | 🟢 Stable | Production-ready |
+| Telegram         | 🟡 Beta   | API may change   |
 | Vault            | 🟢 Stable | Production-ready |
 | Email            | 🟢 Stable | Production-ready |
 | Payment Gateways | 🟢 Stable | Production-ready |

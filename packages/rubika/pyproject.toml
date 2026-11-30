@@ -1,6 +1,6 @@
 [project]
 name = "archipy-rubika"
-description = "ArchiPy rubika adapter."
+description = "ArchiPy Rubika bot adapter."
 authors = [
     { name = "Hossein Nejati", email = "hosseinnejati14@gmail.com" },
 ]

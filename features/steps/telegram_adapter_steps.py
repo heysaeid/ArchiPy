@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 from behave import given, then, when
 from pydantic import SecretStr, ValidationError
 
-from archipy.adapters.telegram.adapters import TelegramBotAdapter
+from archipy.adapters.telegram import TelegramBotAdapter
 from archipy.configs.config_template import TelegramConfig
 from archipy.models.errors import (
     BaseError,
@@ -283,7 +283,7 @@ def step_fake_bot_api(context):
 def step_bot_adapter(context):
     fake = _fake(context)
     config = TelegramConfig(
-        BOT_TOKEN=SecretStr("123456:TEST-TOKEN"),
+        TOKEN=SecretStr("123456:TEST-TOKEN"),
         BASE_URL=fake.base_url,
         TIMEOUT=5.0,
         LONG_POLL_TIMEOUT=0,
@@ -294,7 +294,7 @@ def step_bot_adapter(context):
 @given("a Telegram bot adapter pointing at an unreachable Bot API")
 def step_unreachable_adapter(context):
     config = TelegramConfig(
-        BOT_TOKEN=SecretStr("123456:TEST-TOKEN"),
+        TOKEN=SecretStr("123456:TEST-TOKEN"),
         BASE_URL="http://127.0.0.1:1",
         TIMEOUT=1.0,
     )

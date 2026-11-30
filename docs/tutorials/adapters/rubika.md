@@ -1,5 +1,5 @@
 ---
-title: Rubika Bot Adapter
+title: Rubika Bot Adapter Tutorial
 description: Build Rubika messaging bots with the ArchiPy Rubika Bot API adapter.
 ---
 
@@ -19,19 +19,19 @@ uv add "archipy[rubika]"
 
 ## Configuration
 
-The adapter reads the `RUBIKA_BOT` section of the global config. Create a bot with
+The adapter reads the `RUBIKA` section of the global config. Create a bot with
 [@BotFather](https://rubika.ir/BotFather) and copy its token.
 
 ### Environment Variables
 
 ```bash
-RUBIKA_BOT__TOKEN=your-bot-token
-RUBIKA_BOT__BASE_URL=https://botapi.rubika.ir/v3
-RUBIKA_BOT__TIMEOUT=30
-RUBIKA_BOT__PROXIES=
+RUBIKA__TOKEN=your-bot-token
+RUBIKA__BASE_URL=https://botapi.rubika.ir/v3
+RUBIKA__TIMEOUT=30
+RUBIKA__PROXIES=
 ```
 
-`RUBIKA_BOT__PROXIES` accepts a mapping such as `{"https": "http://proxy:8080"}`; HTTPS is preferred, then HTTP,
+`RUBIKA__PROXIES` accepts a mapping such as `{"https": "http://proxy:8080"}`; HTTPS is preferred, then HTTP,
 then SOCKS5.
 
 ### Direct Configuration
@@ -39,15 +39,15 @@ then SOCKS5.
 ```python
 from pydantic import SecretStr
 
-from archipy.adapters.messaging.rubika import RubikaBotAdapter
-from archipy.configs.config_template import RubikaBotConfig
+from archipy.adapters.rubika import RubikaBotAdapter
+from archipy.configs.config_template import RubikaConfig
 
-config = RubikaBotConfig(TOKEN=SecretStr("your-bot-token"), TIMEOUT=20)
+config = RubikaConfig(TOKEN=SecretStr("your-bot-token"), TIMEOUT=20)
 adapter = RubikaBotAdapter(config)
 ```
 
 Pass `config` to the adapter for a one-off client, or register it globally with
-`BaseConfig.set_global()` so every component reads the same `RUBIKA_BOT` section.
+`BaseConfig.set_global()` so every component reads the same `RUBIKA` section.
 
 ## Basic Usage
 
@@ -56,7 +56,8 @@ Pass `config` to the adapter for a one-off client, or register it globally with
 ```python
 import logging
 
-from archipy.adapters.messaging.rubika import RubikaBotAdapter, SendMessageRequestDTO
+from archipy.adapters.rubika import RubikaBotAdapter
+from archipy.models.dtos.rubika import SendMessageRequestDTO
 
 logger = logging.getLogger(__name__)
 
@@ -70,16 +71,19 @@ with RubikaBotAdapter() as adapter:
 Rubika keypads are rows of typed buttons. Formatting is described by UTF-16 offsets in `RubikaMetadata`.
 
 ```python
-from archipy.adapters.messaging.rubika import (
-    RubikaBotAdapter,
+from archipy.adapters.rubika import RubikaBotAdapter
+from archipy.models.dtos.rubika import (
     RubikaButton,
-    RubikaButtonType,
     RubikaKeypad,
     RubikaKeypadRow,
     RubikaMetadata,
     RubikaMetadataPart,
-    RubikaMetadataType,
     SendMessageRequestDTO,
+)
+from archipy.models.types.rubika_types import (
+    RubikaButtonType,
+    RubikaChatKeypadType,
+    RubikaMetadataType,
 )
 
 keypad = RubikaKeypad(
@@ -115,7 +119,8 @@ Use the previous `next_offset_id` as `offset_id`; persist it if updates must sur
 import logging
 import time
 
-from archipy.adapters.messaging.rubika import GetUpdatesRequestDTO, RubikaBotAdapter
+from archipy.adapters.rubika import RubikaBotAdapter
+from archipy.models.dtos.rubika import GetUpdatesRequestDTO
 
 logger = logging.getLogger(__name__)
 
@@ -137,7 +142,8 @@ Register one endpoint per event kind:
 ```python
 import logging
 
-from archipy.adapters.messaging.rubika import RubikaBotAdapter, UpdateBotEndpointsRequestDTO
+from archipy.adapters.rubika import RubikaBotAdapter
+from archipy.models.dtos.rubika import UpdateBotEndpointsRequestDTO
 from archipy.models.types.rubika_types import RubikaEndpointType
 
 logger = logging.getLogger(__name__)
@@ -154,19 +160,18 @@ Parse the posted body with the webhook helpers:
 ```python
 import logging
 from collections.abc import Mapping
-from typing import Any
 
-from archipy.adapters.messaging.rubika import parse_inline_message, parse_update
+from archipy.adapters.rubika import parse_inline_message, parse_update
 
 logger = logging.getLogger(__name__)
 
 
-def handle_update(body: Mapping[str, Any]) -> None:
+def handle_update(body: Mapping[str, object]) -> None:
     update = parse_update(body)  # {"update": {...}}
     logger.info("update type=%s chat=%s", update.type, update.chat_id)
 
 
-def handle_inline_message(body: Mapping[str, Any]) -> None:
+def handle_inline_message(body: Mapping[str, object]) -> None:
     inline = parse_inline_message(body)  # {"inline_message": {...}}
     logger.info("button=%s chat=%s", inline.aux_data.button_id if inline.aux_data else None, inline.chat_id)
 ```
@@ -181,7 +186,8 @@ Both helpers raise `InvalidArgumentError` when the envelope or payload does not 
 import asyncio
 import logging
 
-from archipy.adapters.messaging.rubika import AsyncRubikaBotAdapter, SendMessageRequestDTO
+from archipy.adapters.rubika import AsyncRubikaBotAdapter
+from archipy.models.dtos.rubika import SendMessageRequestDTO
 
 logger = logging.getLogger(__name__)
 
@@ -202,7 +208,9 @@ Rubika uploads are a two-step flow: reserve a URL, upload the bytes, then send t
 ```python
 from pathlib import Path
 
-from archipy.adapters.messaging.rubika import RubikaBotAdapter, RubikaFileType, SendFileRequestDTO
+from archipy.adapters.rubika import RubikaBotAdapter
+from archipy.models.dtos.rubika import SendFileRequestDTO
+from archipy.models.types.rubika_types import RubikaFileType
 
 path = Path("report.pdf")
 with RubikaBotAdapter() as adapter:
@@ -216,8 +224,8 @@ Images, voice notes, videos, music, and GIFs use the matching `RubikaFileType` v
 ### Groups and Channels
 
 ```python
-from archipy.adapters.messaging.rubika import RubikaBotAdapter, SetCommandsRequestDTO
-from archipy.models.dtos.rubika import RubikaBotCommand
+from archipy.adapters.rubika import RubikaBotAdapter
+from archipy.models.dtos.rubika import RubikaBotCommand, SetCommandsRequestDTO
 
 with RubikaBotAdapter() as adapter:
     adapter.get_chat("g123")
@@ -233,14 +241,15 @@ The bot must be an admin to read all group messages or to ban members.
 | Rubika outcome | ArchiPy error |
 |---|---|
 | HTTP 400 | `InvalidArgumentError` |
-| HTTP 401 | `UnauthenticatedError` |
+| HTTP 401 | `InvalidTokenError` |
 | HTTP 403 | `PermissionDeniedError` |
 | HTTP 404 | `NotFoundError` |
-| HTTP 429 | `RateLimitExceededError` |
-| HTTP 5xx | `UnavailableError` |
-| Unreachable host or timeout | `UnavailableError` |
+| HTTP 429 | `RateLimitExceededError` with `retry_after` |
+| HTTP 5xx | `ServiceUnavailableError` |
+| Timeout | `ConnectionTimeoutError` |
+| Unreachable host | `NetworkError` |
 | HTTP 200 with `"status" != "OK"` | `FailedPreconditionError` |
-| Malformed or unexpected response | `InternalError` |
+| Malformed or unexpected response | `BadGatewayError` |
 
 API-level failures keep the Rubika `error_code` and `error_message` in `additional_data`.
 

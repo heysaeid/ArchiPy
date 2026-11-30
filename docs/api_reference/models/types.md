@@ -35,6 +35,24 @@ options:
 show_root_toc_entry: false
 heading_level: 3
 
+## Bale Types
+
+Enumerations used by the Bale Bot API adapter.
+
+::: archipy.models.types.bale_types
+options:
+show_root_toc_entry: false
+heading_level: 3
+
+## Rubika Types
+
+Enumerations used by the Rubika Bot API adapter.
+
+::: archipy.models.types.rubika_types
+options:
+show_root_toc_entry: false
+heading_level: 3
+
 ## Telegram Types
 
 Enumerations and JSON type aliases used by the Telegram Bot API adapter.

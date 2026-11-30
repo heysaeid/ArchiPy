@@ -213,7 +213,7 @@ lint.select = [
 lint.ignore = []
 
 # Define source directories
-src = ["archipy", "packages/redis", "packages/elasticsearch", "packages/kafka", "packages/keycloak", "packages/minio", "packages/scylladb", "packages/temporal", "packages/telegram", "packages/vault", "packages/postgres", "packages/mysql", "packages/sqlite", "packages/starrocks", "packages/parsian-ipg", "packages/rubika", "packages/saman-ipg", "packages/bale"]
+src = ["archipy", "packages/bale", "packages/elasticsearch", "packages/kafka", "packages/keycloak", "packages/minio", "packages/mysql", "packages/parsian-ipg", "packages/postgres", "packages/redis", "packages/rubika", "packages/saman-ipg", "packages/scylladb", "packages/sqlite", "packages/starrocks", "packages/telegram", "packages/temporal", "packages/vault"]
 
 exclude = [
     "features/*",

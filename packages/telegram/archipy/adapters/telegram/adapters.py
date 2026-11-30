@@ -63,6 +63,13 @@ def _raise_configuration(operation: str, reason: str) -> NoReturn:
     raise ConfigurationError(operation=operation, reason=reason)
 
 
+def _get_proxy(proxies: dict[str, str] | None) -> str | None:
+    """Pick the first configured proxy, preferring HTTPS then SOCKS."""
+    if proxies is None:
+        return None
+    return proxies.get("https") or proxies.get("http") or proxies.get("socks5") or proxies.get("socks5h")
+
+
 def _encode_form_value(value: TelegramJsonValue) -> str:
     """Encode a JSON value as a multipart form field."""
     if isinstance(value, bool):
@@ -90,21 +97,27 @@ class TelegramBotAdapter(TelegramBotPort):
         ...     await bot.send_message(me.id, "Hello from ArchiPy")
     """
 
-    def __init__(self, config: TelegramConfig | None = None) -> None:
+    def __init__(
+        self,
+        config: TelegramConfig | None = None,
+        *,
+        transport: httpx2.AsyncBaseTransport | None = None,
+    ) -> None:
         """Initialize the adapter.
 
         Args:
             config: Optional Telegram configuration. If None, the ``TELEGRAM``
                 section of the global config is used.
+            transport: Optional httpx transport, useful for custom networking and tests.
 
         Raises:
             ConfigurationError: If the bot token or base URL is missing or invalid.
         """
         self.config = self._resolve_config(config)
-        token = self.config.BOT_TOKEN.get_secret_value().strip() if self.config.BOT_TOKEN else ""
+        token = self.config.TOKEN.get_secret_value().strip() if self.config.TOKEN else ""
         if not token:
-            _raise_configuration("telegram", "BOT_TOKEN is not configured")
-        base_url = self.config.BASE_URL.rstrip("/")
+            _raise_configuration("telegram", "TOKEN is not configured")
+        base_url = str(self.config.BASE_URL).rstrip("/")
         parsed = urllib.parse.urlsplit(base_url)
         if parsed.scheme not in {"http", "https"} or not parsed.netloc:
             _raise_configuration("telegram", "BASE_URL must be an HTTP(S) URL")
@@ -114,7 +127,8 @@ class TelegramBotAdapter(TelegramBotPort):
         self._client = httpx2.AsyncClient(
             timeout=httpx2.Timeout(self.config.TIMEOUT),
             verify=verify,
-            proxy=self.config.PROXY or None,
+            proxy=_get_proxy(self.config.PROXIES),
+            transport=transport,
             limits=httpx2.Limits(
                 max_connections=self.config.MAX_CONNECTIONS,
                 max_keepalive_connections=self.config.MAX_KEEPALIVE_CONNECTIONS,
@@ -638,13 +652,14 @@ class TelegramBotAdapter(TelegramBotPort):
                             file_size=len(content),
                             max_size=limit,
                         )
-        except httpx2.TimeoutException as e:
+        except httpx2.TimeoutException:
+            # httpx embeds the request URL (and therefore the token) in its exceptions.
             raise ConnectionTimeoutError(
                 service="Telegram",
                 timeout=int(self.config.DOWNLOAD_TIMEOUT),
-            ) from e
-        except httpx2.TransportError as e:
-            raise NetworkError(service="Telegram") from e
+            ) from None
+        except httpx2.TransportError:
+            raise NetworkError(service="Telegram") from None
         return bytes(content)
 
     @override
@@ -694,10 +709,11 @@ class TelegramBotAdapter(TelegramBotPort):
                 response = await self._client.post(url, data=data, files=files, timeout=timeout)
             else:
                 response = await self._client.post(url, json=dict(payload or {}), timeout=timeout)
-        except httpx2.TimeoutException as e:
-            raise ConnectionTimeoutError(service="Telegram", timeout=int(self.config.TIMEOUT)) from e
-        except httpx2.TransportError as e:
-            raise NetworkError(service="Telegram") from e
+        except httpx2.TimeoutException:
+            # httpx embeds the request URL (and therefore the token) in its exceptions.
+            raise ConnectionTimeoutError(service="Telegram", timeout=int(self.config.TIMEOUT)) from None
+        except httpx2.TransportError:
+            raise NetworkError(service="Telegram") from None
         return self._decode_response(method, response)
 
     def _decode_response(self, method: str, response: httpx2.Response) -> TelegramJsonValue:
@@ -844,6 +860,19 @@ class TelegramBotAdapter(TelegramBotPort):
         """Read a local upload and enforce ``MAX_UPLOAD_SIZE``."""
         if isinstance(media, Path):
             try:
+                size = media.stat().st_size
+            except OSError as e:
+                raise InvalidArgumentError(
+                    argument_name=field,
+                    additional_data={"reason": "unreadable_file"},
+                ) from e
+            if size > self.config.MAX_UPLOAD_SIZE:
+                raise FileTooLargeError(
+                    file_name=media.name,
+                    file_size=size,
+                    max_size=self.config.MAX_UPLOAD_SIZE,
+                )
+            try:
                 content = media.read_bytes()
             except OSError as e:
                 raise InvalidArgumentError(
@@ -854,12 +883,12 @@ class TelegramBotAdapter(TelegramBotPort):
         else:
             content = media
             name = default_name
-        if len(content) > self.config.MAX_UPLOAD_SIZE:
-            raise FileTooLargeError(
-                file_name=name,
-                file_size=len(content),
-                max_size=self.config.MAX_UPLOAD_SIZE,
-            )
+            if len(content) > self.config.MAX_UPLOAD_SIZE:
+                raise FileTooLargeError(
+                    file_name=name,
+                    file_size=len(content),
+                    max_size=self.config.MAX_UPLOAD_SIZE,
+                )
         content_type, _ = mimetypes.guess_type(name)
         return name, content, content_type or "application/octet-stream"
 

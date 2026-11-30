@@ -165,20 +165,20 @@ Feature: Rubika Bot API adapter
     And the Rubika failure carries status code <http_status>
 
     Examples:
-      | kind  | http_status | error                  |
-      | sync  | 400         | InvalidArgumentError   |
-      | async | 401         | UnauthenticatedError   |
-      | sync  | 403         | PermissionDeniedError  |
-      | async | 404         | NotFoundError          |
-      | sync  | 429         | RateLimitExceededError |
-      | async | 500         | UnavailableError       |
-      | sync  | 503         | UnavailableError       |
+      | kind  | http_status | error                   |
+      | sync  | 400         | InvalidArgumentError    |
+      | async | 401         | InvalidTokenError       |
+      | sync  | 403         | PermissionDeniedError   |
+      | async | 404         | NotFoundError           |
+      | sync  | 429         | RateLimitExceededError  |
+      | async | 500         | ServiceUnavailableError |
+      | sync  | 503         | ServiceUnavailableError |
 
-  Scenario Outline: Malformed replies become internal errors
+  Scenario Outline: Malformed replies become bad gateway errors
     Given a <kind> Rubika adapter
     And the Rubika "getMe" endpoint answers 200 with raw body "<body>"
     When I read the Rubika bot profile
-    Then the Rubika call fails with "InternalError"
+    Then the Rubika call fails with "BadGatewayError"
 
     Examples:
       | kind  | body            |
@@ -187,7 +187,7 @@ Feature: Rubika Bot API adapter
       | sync  | []              |
       | async | {"status":"OK"} |
 
-  Scenario Outline: A send reply without a message id becomes an internal error
+  Scenario Outline: A send reply without a message id becomes a bad gateway error
     Given a <kind> Rubika adapter
     And the Rubika "sendMessage" endpoint answers 200 with JSON:
       """
@@ -197,28 +197,28 @@ Feature: Rubika Bot API adapter
       }
       """
     When I send Rubika message "hello" to chat "u1"
-    Then the Rubika call fails with "InternalError"
+    Then the Rubika call fails with "BadGatewayError"
 
     Examples:
       | kind  |
       | sync  |
       | async |
 
-  Scenario Outline: Network failures are reported as unavailable
+  Scenario Outline: Network failures are mapped to transport errors
     Given a <kind> Rubika adapter
     And the Rubika "getMe" endpoint fails with a <failure>
     When I read the Rubika bot profile
-    Then the Rubika call fails with "UnavailableError"
-    And the Rubika failure carries resource type "Rubika Bot API"
+    Then the Rubika call fails with "<error>"
+    And the Rubika failure carries service "Rubika Bot API"
 
     Examples:
-      | kind  | failure          |
-      | sync  | connection error |
-      | async | timeout          |
+      | kind  | failure          | error                  |
+      | sync  | connection error | NetworkError           |
+      | async | timeout          | ConnectionTimeoutError |
 
   Scenario Outline: The adapter refuses to start without a token
     When I create a <kind> Rubika adapter without a token
-    Then the Rubika call fails with "InvalidArgumentError"
+    Then the Rubika call fails with "ConfigurationError"
 
     Examples:
       | kind  |

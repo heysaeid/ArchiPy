@@ -7,6 +7,7 @@ and more.
 
 __lazy_modules__ = [
     "archipy.configs.sections.auth",
+    "archipy.configs.sections.bale",
     "archipy.configs.sections.elasticsearch",
     "archipy.configs.sections.email",
     "archipy.configs.sections.fastapi",
@@ -14,17 +15,18 @@ __lazy_modules__ = [
     "archipy.configs.sections.grpc",
     "archipy.configs.sections.kafka",
     "archipy.configs.sections.keycloak",
-    "archipy.configs.sections.messaging",
     "archipy.configs.sections.minio",
     "archipy.configs.sections.otel",
     "archipy.configs.sections.payment",
     "archipy.configs.sections.pydantic_ai",
     "archipy.configs.sections.redis",
+    "archipy.configs.sections.rubika",
     "archipy.configs.sections.scylladb",
     "archipy.configs.sections.sqlalchemy",
     "archipy.configs.sections.telegram",
     "archipy.configs.sections.temporal",
-    "archipy.configs.sections.uvicorn",    "archipy.configs.sections.vault",
+    "archipy.configs.sections.uvicorn",
+    "archipy.configs.sections.vault",
 ]
 
 from archipy.configs.sections.auth import (
@@ -57,9 +59,6 @@ from archipy.configs.sections.kafka import (
 from archipy.configs.sections.keycloak import (
     KeycloakConfig,
 )
-from archipy.configs.sections.messaging import (
-    RubikaBotConfig,
-)
 from archipy.configs.sections.minio import (
     MinioConfig,
 )
@@ -79,6 +78,9 @@ from archipy.configs.sections.pydantic_ai import (
 from archipy.configs.sections.redis import (
     RedisConfig,
     RedisMode,
+)
+from archipy.configs.sections.rubika import (
+    RubikaConfig,
 )
 from archipy.configs.sections.scylladb import (
     ScyllaDBConfig,
@@ -127,7 +129,7 @@ __all__ = [
     "PydanticAIConfig",
     "RedisConfig",
     "RedisMode",
-    "RubikaBotConfig",
+    "RubikaConfig",
     "SQLAlchemyConfig",
     "SQLiteSQLAlchemyConfig",
     "SamanShaparakConfig",

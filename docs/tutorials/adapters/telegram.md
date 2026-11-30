@@ -22,10 +22,10 @@ directly.
 
 ### Environment Variables
 
-> **Warning:** Keep `TELEGRAM__BOT_TOKEN` out of source control. Load it from the environment or a secrets store.
+> **Warning:** Keep `TELEGRAM__TOKEN` out of source control. Load it from the environment or a secrets store.
 
 ```bash
-TELEGRAM__BOT_TOKEN=123456789:AAH...
+TELEGRAM__TOKEN=123456789:AAH...
 TELEGRAM__BASE_URL=https://api.telegram.org  # point it at a local Bot API server when self-hosted
 TELEGRAM__TIMEOUT=30
 TELEGRAM__LONG_POLL_TIMEOUT=30  # 0 disables long polling; 50 is the Bot API maximum
@@ -38,10 +38,10 @@ TELEGRAM__MAX_CONNECTIONS=10
 TELEGRAM__MAX_KEEPALIVE_CONNECTIONS=5
 ```
 
-Set `TELEGRAM__PROXY` to route Bot API requests through an HTTP proxy:
+Set `TELEGRAM__PROXIES` to route Bot API requests through an HTTP or SOCKS proxy:
 
 ```bash
-TELEGRAM__PROXY=http://proxy.example.com:3128
+TELEGRAM__PROXIES={"https": "http://proxy.example.com:3128"}
 ```
 
 ### Direct Configuration
@@ -52,7 +52,7 @@ from pydantic import SecretStr
 from archipy.configs.config_template import TelegramConfig
 
 config = TelegramConfig(
-    BOT_TOKEN=SecretStr("123456789:AAH..."),
+    TOKEN=SecretStr("123456789:AAH..."),
     BASE_URL="https://api.telegram.org",
     TIMEOUT=30.0,
 )
@@ -67,7 +67,7 @@ Use the adapter as an async context manager so the HTTP client is closed determi
 ```python
 import logging
 
-from archipy.adapters.telegram.adapters import TelegramBotAdapter
+from archipy.adapters.telegram import TelegramBotAdapter
 
 logger = logging.getLogger(__name__)
 
@@ -191,7 +191,8 @@ await bot.call_method("setMyCommands", {"commands": commands})
 | Timeout | `ConnectionTimeoutError` |
 | Network failure | `NetworkError` |
 
-The bot token is never included in error context, and response validation failures become `BadGatewayError`.
+ArchiPy error payloads do not contain the bot token, and response validation failures become `BadGatewayError`.
+The token is part of the Bot API URL, so keep `httpx2` logging at `WARNING` or higher in production.
 
 > **Note:** The adapter does not retry automatically: a retried send could duplicate a message if the response was
 > lost. Catch `RateLimitExceededError` and wait for its `retry_after` before deciding whether to retry.

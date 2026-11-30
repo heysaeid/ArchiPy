@@ -25,6 +25,9 @@ area:postgres:
 area:redis:
   - changed-files:
       - any-glob-to-any-file: "packages/redis/**"
+area:rubika:
+  - changed-files:
+      - any-glob-to-any-file: "packages/rubika/**"
 area:saman-ipg:
   - changed-files:
       - any-glob-to-any-file: "packages/saman-ipg/**"

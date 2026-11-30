@@ -7,13 +7,13 @@ __lazy_modules__ = ["archipy.configs.base_config"]
 import logging
 from collections.abc import Mapping
 from http import HTTPStatus
-from typing import TYPE_CHECKING, Any, Self
+from typing import TYPE_CHECKING, Self
 from urllib.parse import quote
 
 import httpx2
 from pydantic import BaseModel, ValidationError
 
-from archipy.adapters.messaging.rubika.ports import AsyncRubikaBotPort, RubikaBotPort
+from archipy.adapters.rubika.ports import AsyncRubikaBotPort, RubikaBotPort
 from archipy.configs.base_config import BaseConfig
 from archipy.models.dtos.rubika import (
     EndpointUpdateResponseDTO,
@@ -37,20 +37,25 @@ from archipy.models.dtos.rubika import (
     UploadUrlResponseDTO,
 )
 from archipy.models.errors import (
+    BadGatewayError,
+    ConfigurationError,
+    ConflictError,
+    ConnectionTimeoutError,
     FailedPreconditionError,
     InternalError,
     InvalidArgumentError,
+    InvalidTokenError,
+    NetworkError,
     NotFoundError,
     PermissionDeniedError,
     RateLimitExceededError,
-    UnauthenticatedError,
-    UnavailableError,
+    ServiceUnavailableError,
 )
 from archipy.models.errors.base_error import BaseError
 from archipy.models.types.rubika_types import RubikaChatKeypadType, RubikaFileType
 
 if TYPE_CHECKING:
-    from archipy.configs.config_template import RubikaBotConfig
+    from archipy.configs.config_template import RubikaConfig
 
 logger = logging.getLogger(__name__)
 
@@ -71,72 +76,92 @@ def _method_url(base_url: str, token: str, method: str) -> str:
     return f"{base_url.rstrip('/')}/{quote(token, safe='')}/{method}"
 
 
-def _payload(model: BaseModel) -> dict[str, Any]:
+def _payload(model: BaseModel) -> dict[str, object]:
     """Serialize a request DTO, omitting unset optional fields."""
-    return model.model_dump(mode="json", exclude_none=True)
+    return dict(model.model_dump(mode="json", exclude_none=True))
 
 
-def _api_error_details(body: Mapping[str, Any]) -> dict[str, Any]:
+def _api_error_details(body: Mapping[str, object]) -> dict[str, object]:
     """Keep the API error envelope fields callers need for diagnostics."""
-    details = {"api_status": body.get("status")}
+    details: dict[str, object] = {"api_status": body.get("status")}
     for key in ("error_code", "error_message", "error", "description", "message"):
         if key in body:
             details[key] = body[key]
     return details
 
 
-def _unwrap(response: httpx2.Response, method: str) -> dict[str, Any]:
+def _unwrap(response: httpx2.Response, method: str) -> dict[str, object]:
     """Validate the ``{"status": "OK", "data": ...}`` envelope and return its data."""
     try:
         body = response.json()
     except ValueError as e:
-        raise InternalError(additional_data={"method": method, "reason": "invalid JSON response"}) from e
+        raise BadGatewayError(
+            gateway=_API_RESOURCE,
+            additional_data={"method": method, "reason": "invalid JSON response"},
+        ) from e
     if not isinstance(body, Mapping):
-        raise InternalError(additional_data={"method": method, "reason": "response is not an object"})
+        raise BadGatewayError(
+            gateway=_API_RESOURCE,
+            additional_data={"method": method, "reason": "response is not an object"},
+        )
     if str(body.get("status", "")).upper() != _API_OK:
         raise FailedPreconditionError(additional_data={"method": method, **_api_error_details(body)})
     data = body.get("data")
     if data is None:
         return {}
     if not isinstance(data, Mapping):
-        raise InternalError(additional_data={"method": method, "reason": "response data is not an object"})
+        raise BadGatewayError(
+            gateway=_API_RESOURCE,
+            additional_data={"method": method, "reason": "response data is not an object"},
+        )
     return dict(data)
 
 
-def _validate[ModelT: BaseModel](model: type[ModelT], data: Mapping[str, Any], method: str) -> ModelT:
-    """Parse an API payload into a DTO, mapping schema drift to an internal error."""
+def _validate[ModelT: BaseModel](model: type[ModelT], data: Mapping[str, object], method: str) -> ModelT:
+    """Parse an API payload into a DTO, mapping schema drift to a bad gateway error."""
     try:
         return model.model_validate(data)
     except ValidationError as e:
-        raise InternalError(additional_data={"method": method, "reason": "unexpected response shape"}) from e
+        raise BadGatewayError(
+            gateway=_API_RESOURCE,
+            additional_data={"method": method, "reason": "unexpected response shape"},
+        ) from e
 
 
 def _map_status_error(error: httpx2.HTTPStatusError, resource: str) -> BaseError:
     """Map an HTTP error from Rubika to an ArchiPy error."""
     status_code = error.response.status_code
-    details = {"status_code": status_code}
+    retry_after_header = error.response.headers.get("Retry-After")
+    retry_after = int(retry_after_header) if retry_after_header and retry_after_header.isdigit() else None
+    details: dict[str, object] = {"status_code": status_code}
     if status_code == HTTPStatus.UNAUTHORIZED:
-        return UnauthenticatedError(additional_data=details)
+        return InvalidTokenError(additional_data=details)
     if status_code == HTTPStatus.FORBIDDEN:
         return PermissionDeniedError(additional_data=details)
     if status_code == HTTPStatus.NOT_FOUND:
         return NotFoundError(resource_type=resource, additional_data=details)
+    if status_code == HTTPStatus.CONFLICT:
+        return ConflictError(resource_type=resource, additional_data=details)
     if status_code == HTTPStatus.TOO_MANY_REQUESTS:
-        return RateLimitExceededError(rate_limit_type=resource, additional_data=details)
+        return RateLimitExceededError(
+            rate_limit_type=resource,
+            retry_after=retry_after,
+            additional_data=details,
+        )
     if status_code >= HTTPStatus.INTERNAL_SERVER_ERROR:
-        return UnavailableError(resource_type=resource, additional_data=details)
+        return ServiceUnavailableError(service=resource, retry_after=retry_after, additional_data=details)
     if HTTPStatus.BAD_REQUEST <= status_code < HTTPStatus.INTERNAL_SERVER_ERROR:
         return InvalidArgumentError(argument_name=resource, additional_data=details)
     return InternalError(additional_data=details)
 
 
-def _bot_payload(data: Mapping[str, Any]) -> Mapping[str, Any]:
+def _bot_payload(data: Mapping[str, object]) -> Mapping[str, object]:
     """Accept both the documented ``{"bot": ...}`` envelope and a bare bot object."""
     bot = data.get("bot")
     return bot if isinstance(bot, Mapping) else data
 
 
-def _chat_payload(data: Mapping[str, Any]) -> Mapping[str, Any]:
+def _chat_payload(data: Mapping[str, object]) -> Mapping[str, object]:
     """Accept both the documented ``{"chat": ...}`` envelope and a bare chat object."""
     chat = data.get("chat")
     return chat if isinstance(chat, Mapping) else data
@@ -145,29 +170,36 @@ def _chat_payload(data: Mapping[str, Any]) -> Mapping[str, Any]:
 class RubikaBotAdapter(RubikaBotPort):
     """Synchronous client for the Rubika Bot API.
 
-    Settings come from ``RUBIKA_BOT`` in the global config unless a config object
+    Settings come from ``RUBIKA`` in the global config unless a config object
     is passed explicitly. The token is required; the adapter never logs it.
     """
 
-    def __init__(self, config: RubikaBotConfig | None = None) -> None:
+    def __init__(
+        self,
+        config: RubikaConfig | None = None,
+        *,
+        transport: httpx2.BaseTransport | None = None,
+    ) -> None:
         """Initialize the adapter.
 
         Args:
             config: Optional Rubika configuration; defaults to the global config.
+            transport: Optional httpx transport, useful for custom networking and tests.
 
         Raises:
-            InvalidArgumentError: If the bot token is missing.
+            ConfigurationError: If the bot token is missing.
         """
-        configs = config or BaseConfig.global_config().RUBIKA_BOT
-        if configs.TOKEN is None or not configs.TOKEN.get_secret_value().strip():
-            raise InvalidArgumentError(argument_name="RUBIKA_BOT.TOKEN")
-        self._token = configs.TOKEN.get_secret_value()
+        configs = config or BaseConfig.global_config().RUBIKA
+        token = configs.TOKEN.get_secret_value().strip() if configs.TOKEN is not None else ""
+        if not token:
+            raise ConfigurationError(operation="rubika", reason="RUBIKA.TOKEN is not configured")
+        self._token = token
         self._base_url = str(configs.BASE_URL)
-        self.client = httpx2.Client(proxy=_get_proxy(configs.PROXIES), timeout=configs.TIMEOUT)
+        self._client = httpx2.Client(proxy=_get_proxy(configs.PROXIES), timeout=configs.TIMEOUT, transport=transport)
 
     def close(self) -> None:
         """Close the underlying HTTP client and release its connections."""
-        self.client.close()
+        self._client.close()
 
     def __enter__(self) -> Self:
         """Enter the context manager.
@@ -181,19 +213,21 @@ class RubikaBotAdapter(RubikaBotPort):
         """Close the adapter when leaving the context manager."""
         self.close()
 
-    def _post(self, method: str, payload: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    def _post(self, method: str, payload: Mapping[str, object] | None = None) -> dict[str, object]:
         """Call one Bot API method and return the unwrapped data object."""
         logger.debug("Rubika API call: method=%s", method)
         url = _method_url(self._base_url, self._token, method)
         try:
-            response = self.client.post(url, json=payload or {})
+            response = self._client.post(url, json=payload or {})
             response.raise_for_status()
             return _unwrap(response, method)
         except httpx2.HTTPStatusError as e:
             # httpx embeds the request URL (and therefore the token) in this exception's message.
             raise _map_status_error(e, _API_RESOURCE) from None
+        except httpx2.TimeoutException:
+            raise ConnectionTimeoutError(service=_API_RESOURCE, additional_data={"method": method}) from None
         except httpx2.RequestError:
-            raise UnavailableError(resource_type=_API_RESOURCE, additional_data={"method": method}) from None
+            raise NetworkError(service=_API_RESOURCE, additional_data={"method": method}) from None
         except BaseError:
             raise
         except Exception as e:
@@ -277,7 +311,7 @@ class RubikaBotAdapter(RubikaBotPort):
         Raises:
             InvalidArgumentError: If a new keypad is requested without a keypad payload.
         """
-        payload: dict[str, Any] = {"chat_id": chat_id, "chat_keypad_type": chat_keypad_type.value}
+        payload: dict[str, object] = {"chat_id": chat_id, "chat_keypad_type": chat_keypad_type.value}
         if chat_keypad_type == RubikaChatKeypadType.NEW:
             if chat_keypad is None:
                 raise InvalidArgumentError(argument_name="chat_keypad")
@@ -305,9 +339,10 @@ class RubikaBotAdapter(RubikaBotPort):
 
         Raises:
             InvalidArgumentError: If the upload URL or filename is empty.
-            UnavailableError: If the upload host is unreachable.
+            ConnectionTimeoutError: If the upload host times out.
+            NetworkError: If the upload host is unreachable.
             FailedPreconditionError: If Rubika rejects the upload.
-            InternalError: If the upload response is malformed.
+            BadGatewayError: If the upload response is malformed.
         """
         if not upload_url:
             raise InvalidArgumentError(argument_name="upload_url")
@@ -315,13 +350,15 @@ class RubikaBotAdapter(RubikaBotPort):
             raise InvalidArgumentError(argument_name="filename")
         logger.debug("Rubika API call: method=uploadFile")
         try:
-            response = self.client.post(upload_url, files={"file": (filename, content, "application/octet-stream")})
+            response = self._client.post(upload_url, files={"file": (filename, content, "application/octet-stream")})
             response.raise_for_status()
             return _validate(FileIdResponseDTO, _unwrap(response, "uploadFile"), "uploadFile")
         except httpx2.HTTPStatusError as e:
             raise _map_status_error(e, _UPLOAD_RESOURCE) from None
+        except httpx2.TimeoutException:
+            raise ConnectionTimeoutError(service=_UPLOAD_RESOURCE) from None
         except httpx2.RequestError:
-            raise UnavailableError(resource_type=_UPLOAD_RESOURCE) from None
+            raise NetworkError(service=_UPLOAD_RESOURCE) from None
         except BaseError:
             raise
         except Exception as e:
@@ -339,29 +376,40 @@ class RubikaBotAdapter(RubikaBotPort):
 class AsyncRubikaBotAdapter(AsyncRubikaBotPort):
     """Asynchronous client for the Rubika Bot API.
 
-    Settings come from ``RUBIKA_BOT`` in the global config unless a config object
+    Settings come from ``RUBIKA`` in the global config unless a config object
     is passed explicitly. The token is required; the adapter never logs it.
     """
 
-    def __init__(self, config: RubikaBotConfig | None = None) -> None:
+    def __init__(
+        self,
+        config: RubikaConfig | None = None,
+        *,
+        transport: httpx2.AsyncBaseTransport | None = None,
+    ) -> None:
         """Initialize the adapter.
 
         Args:
             config: Optional Rubika configuration; defaults to the global config.
+            transport: Optional httpx async transport, useful for custom networking and tests.
 
         Raises:
-            InvalidArgumentError: If the bot token is missing.
+            ConfigurationError: If the bot token is missing.
         """
-        configs = config or BaseConfig.global_config().RUBIKA_BOT
-        if configs.TOKEN is None or not configs.TOKEN.get_secret_value().strip():
-            raise InvalidArgumentError(argument_name="RUBIKA_BOT.TOKEN")
-        self._token = configs.TOKEN.get_secret_value()
+        configs = config or BaseConfig.global_config().RUBIKA
+        token = configs.TOKEN.get_secret_value().strip() if configs.TOKEN is not None else ""
+        if not token:
+            raise ConfigurationError(operation="rubika", reason="RUBIKA.TOKEN is not configured")
+        self._token = token
         self._base_url = str(configs.BASE_URL)
-        self.client = httpx2.AsyncClient(proxy=_get_proxy(configs.PROXIES), timeout=configs.TIMEOUT)
+        self._client = httpx2.AsyncClient(
+            proxy=_get_proxy(configs.PROXIES),
+            timeout=configs.TIMEOUT,
+            transport=transport,
+        )
 
     async def aclose(self) -> None:
         """Close the underlying HTTP client and release its connections."""
-        await self.client.aclose()
+        await self._client.aclose()
 
     async def __aenter__(self) -> Self:
         """Enter the async context manager.
@@ -375,19 +423,21 @@ class AsyncRubikaBotAdapter(AsyncRubikaBotPort):
         """Close the adapter when leaving the async context manager."""
         await self.aclose()
 
-    async def _post(self, method: str, payload: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    async def _post(self, method: str, payload: Mapping[str, object] | None = None) -> dict[str, object]:
         """Call one Bot API method and return the unwrapped data object."""
         logger.debug("Rubika API call: method=%s", method)
         url = _method_url(self._base_url, self._token, method)
         try:
-            response = await self.client.post(url, json=payload or {})
+            response = await self._client.post(url, json=payload or {})
             response.raise_for_status()
             return _unwrap(response, method)
         except httpx2.HTTPStatusError as e:
             # httpx embeds the request URL (and therefore the token) in this exception's message.
             raise _map_status_error(e, _API_RESOURCE) from None
+        except httpx2.TimeoutException:
+            raise ConnectionTimeoutError(service=_API_RESOURCE, additional_data={"method": method}) from None
         except httpx2.RequestError:
-            raise UnavailableError(resource_type=_API_RESOURCE, additional_data={"method": method}) from None
+            raise NetworkError(service=_API_RESOURCE, additional_data={"method": method}) from None
         except BaseError:
             raise
         except Exception as e:
@@ -475,7 +525,7 @@ class AsyncRubikaBotAdapter(AsyncRubikaBotPort):
         Raises:
             InvalidArgumentError: If a new keypad is requested without a keypad payload.
         """
-        payload: dict[str, Any] = {"chat_id": chat_id, "chat_keypad_type": chat_keypad_type.value}
+        payload: dict[str, object] = {"chat_id": chat_id, "chat_keypad_type": chat_keypad_type.value}
         if chat_keypad_type == RubikaChatKeypadType.NEW:
             if chat_keypad is None:
                 raise InvalidArgumentError(argument_name="chat_keypad")
@@ -503,9 +553,10 @@ class AsyncRubikaBotAdapter(AsyncRubikaBotPort):
 
         Raises:
             InvalidArgumentError: If the upload URL or filename is empty.
-            UnavailableError: If the upload host is unreachable.
+            ConnectionTimeoutError: If the upload host times out.
+            NetworkError: If the upload host is unreachable.
             FailedPreconditionError: If Rubika rejects the upload.
-            InternalError: If the upload response is malformed.
+            BadGatewayError: If the upload response is malformed.
         """
         if not upload_url:
             raise InvalidArgumentError(argument_name="upload_url")
@@ -513,7 +564,7 @@ class AsyncRubikaBotAdapter(AsyncRubikaBotPort):
             raise InvalidArgumentError(argument_name="filename")
         logger.debug("Rubika API call: method=uploadFile")
         try:
-            response = await self.client.post(
+            response = await self._client.post(
                 upload_url,
                 files={"file": (filename, content, "application/octet-stream")},
             )
@@ -521,8 +572,10 @@ class AsyncRubikaBotAdapter(AsyncRubikaBotPort):
             return _validate(FileIdResponseDTO, _unwrap(response, "uploadFile"), "uploadFile")
         except httpx2.HTTPStatusError as e:
             raise _map_status_error(e, _UPLOAD_RESOURCE) from None
+        except httpx2.TimeoutException:
+            raise ConnectionTimeoutError(service=_UPLOAD_RESOURCE) from None
         except httpx2.RequestError:
-            raise UnavailableError(resource_type=_UPLOAD_RESOURCE) from None
+            raise NetworkError(service=_UPLOAD_RESOURCE) from None
         except BaseError:
             raise
         except Exception as e:

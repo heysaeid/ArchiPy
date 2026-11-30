@@ -6,12 +6,11 @@ import httpx2
 from behave import given, then, when
 from pydantic import ValidationError
 
-from archipy.adapters.bale.adapters import AsyncBaleBotAdapter, BaleBotAdapter
+from archipy.adapters.bale import AsyncBaleBotAdapter, BaleBotAdapter
 from archipy.configs.config_template import BaleConfig
 from archipy.models.dtos.bale_dtos import (
     BaleAnswerCallbackQueryRequestDTO,
     BaleBotCommandDTO,
-    BaleChatAction,
     BaleEditMessageTextRequestDTO,
     BaleForwardMessageRequestDTO,
     BaleInlineKeyboardButtonDTO,
@@ -21,23 +20,26 @@ from archipy.models.dtos.bale_dtos import (
     BaleSendMessageRequestDTO,
     BaleSetWebhookRequestDTO,
 )
+from archipy.models.types.bale_types import BaleChatAction
 from archipy.models.errors import (
+    BadGatewayError,
     ConfigurationError,
-    InternalError,
+    InvalidTokenError,
+    NetworkError,
     RateLimitExceededError,
-    UnauthenticatedError,
-    UnavailableError,
+    ServiceUnavailableError,
 )
 from features.test_helpers import get_current_scenario_context
 
 logger = logging.getLogger(__name__)
 
 ERROR_TYPES = {
+    "BadGatewayError": BadGatewayError,
     "ConfigurationError": ConfigurationError,
-    "InternalError": InternalError,
+    "InvalidTokenError": InvalidTokenError,
+    "NetworkError": NetworkError,
     "RateLimitExceededError": RateLimitExceededError,
-    "UnauthenticatedError": UnauthenticatedError,
-    "UnavailableError": UnavailableError,
+    "ServiceUnavailableError": ServiceUnavailableError,
 }
 
 MESSAGE_DATE = 1700000000
@@ -262,6 +264,19 @@ def step_given_unauthorized(context, method):
     )
 
 
+@given('the Bale API floods "{method}" for {seconds:d} seconds')
+def step_given_flood(context, method, seconds):
+    _state(context)["responses"][method] = (
+        420,
+        {
+            "ok": False,
+            "error_code": 420,
+            "description": "Too Many Requests: retry later",
+            "parameters": {"retry_after": seconds},
+        },
+    )
+
+
 @given('the Bale API rate-limits "{method}" for {seconds:d} seconds')
 def step_given_rate_limit(context, method, seconds):
     _state(context)["responses"][method] = (
@@ -273,6 +288,22 @@ def step_given_rate_limit(context, method, seconds):
             "parameters": {"retry_after": seconds},
         },
     )
+
+
+@given('I build a disabled Bale inline button "{text}"')
+def step_given_disabled_button(context, text):
+    get_current_scenario_context(context).store(
+        "bale_disabled_button",
+        BaleInlineKeyboardButtonDTO(text=text, disabled=True),
+    )
+
+
+@then("the Bale disabled button has no action")
+def step_then_disabled_button(context):
+    button = get_current_scenario_context(context).get("bale_disabled_button")
+    payload = button.model_dump(mode="json", by_alias=True, exclude_none=True)
+    assert payload["disabled"] == {}
+    assert not any(payload.get(field) for field in ("url", "callback_data", "web_app", "copy_text"))
 
 
 @given("the Bale API is unreachable")

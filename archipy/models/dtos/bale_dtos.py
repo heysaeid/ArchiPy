@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from enum import StrEnum
 from typing import Literal, Self
 
 from pydantic import (
+    ConfigDict,
     Field,
     HttpUrl,
     SerializerFunctionWrapHandler,
@@ -15,30 +15,21 @@ from pydantic import (
 )
 
 from archipy.models.dtos.base_dtos import BaseDTO
+from archipy.models.types.bale_types import BaleButtonStyle
 
-_INLINE_BUTTON_ACTION_ERROR = "an inline keyboard button must define exactly one action"
+_INLINE_BUTTON_ACTION_ERROR = "an inline keyboard button must define at most one action unless disabled"
 _WEBHOOK_HTTPS_ERROR = "Bale webhooks must use HTTPS"
 _WEBHOOK_PORT_ERROR = "Bale webhooks only support ports 88 and 443"
 
 
-class BaleChatAction(StrEnum):
-    """Chat actions accepted by the Bale ``sendChatAction`` method."""
+class BaleDTO(BaseDTO):
+    """Base DTO for Bale payloads.
 
-    TYPING = "typing"
-    UPLOAD_PHOTO = "upload_photo"
-    RECORD_VIDEO = "record_video"
-    UPLOAD_VIDEO = "upload_video"
-    RECORD_VOICE = "record_voice"
-    UPLOAD_VOICE = "upload_voice"
-    CHOOSE_STICKER = "choose_sticker"
+    Bale transports message text verbatim, so whitespace is preserved instead of
+    being stripped by ``BaseDTO``.
+    """
 
-
-class BaleButtonStyle(StrEnum):
-    """Bale-specific button colors."""
-
-    PRIMARY = "primary"
-    SUCCESS = "success"
-    DANGER = "danger"
+    model_config = ConfigDict(str_strip_whitespace=False)
 
 
 class BaleInputFileDTO(BaseDTO):
@@ -90,7 +81,7 @@ class BaleChatFullInfoDTO(BaleChatDTO):
     bio: str | None = None
     description: str | None = None
     invite_link: str | None = None
-    linked_chat_id: int | None = None
+    linked_chat_id: str | int | None = None
 
 
 class BaleMessageEntityDTO(BaseDTO):
@@ -209,7 +200,7 @@ class BaleInvoiceDTO(BaseDTO):
     total_amount: int
 
 
-class BaleSuccessfulPaymentDTO(BaseDTO):
+class BaleSuccessfulPaymentDTO(BaleDTO):
     """Receipt of a successful wallet payment."""
 
     currency: str
@@ -219,7 +210,7 @@ class BaleSuccessfulPaymentDTO(BaseDTO):
     provider_payment_charge_id: str
 
 
-class BaleWebAppDataDTO(BaseDTO):
+class BaleWebAppDataDTO(BaleDTO):
     """Data sent from a mini-app to the bot."""
 
     data: str
@@ -237,16 +228,17 @@ class BaleWebAppInfoDTO(BaseDTO):
     url: HttpUrl
 
 
-class BaleCopyTextButtonDTO(BaseDTO):
+class BaleCopyTextButtonDTO(BaleDTO):
     """Inline button that copies text to the clipboard."""
 
     text: str = Field(..., min_length=1, max_length=256)
 
 
-class BaleInlineKeyboardButtonDTO(BaseDTO):
+class BaleInlineKeyboardButtonDTO(BaleDTO):
     """One button of an inline keyboard.
 
-    Exactly one action field (``url``, ``callback_data``, ``web_app`` or ``copy_text``) must be set.
+    At most one action field (``url``, ``callback_data``, ``web_app`` or ``copy_text``) may be set.
+    Disabled buttons may omit the action entirely.
     """
 
     text: str
@@ -260,7 +252,8 @@ class BaleInlineKeyboardButtonDTO(BaseDTO):
     @model_validator(mode="after")
     def _require_single_action(self) -> Self:
         actions = (self.url, self.callback_data, self.web_app, self.copy_text)
-        if sum(action is not None for action in actions) != 1:
+        action_count = sum(action is not None for action in actions)
+        if action_count > 1 or (action_count == 0 and not self.disabled):
             raise ValueError(_INLINE_BUTTON_ACTION_ERROR)
         return self
 
@@ -280,7 +273,7 @@ class BaleInlineKeyboardMarkupDTO(BaseDTO):
     inline_keyboard: list[list[BaleInlineKeyboardButtonDTO]]
 
 
-class BaleKeyboardButtonDTO(BaseDTO):
+class BaleKeyboardButtonDTO(BaleDTO):
     """One button of a reply keyboard."""
 
     text: str
@@ -305,7 +298,7 @@ class BaleReplyKeyboardRemoveDTO(BaseDTO):
 type BaleReplyMarkupDTO = BaleInlineKeyboardMarkupDTO | BaleReplyKeyboardMarkupDTO | BaleReplyKeyboardRemoveDTO
 
 
-class BaleMessageDTO(BaseDTO):
+class BaleMessageDTO(BaleDTO):
     """A message exchanged through the Bale Bot API."""
 
     message_id: int
@@ -343,7 +336,7 @@ class BaleMessageDTO(BaseDTO):
     forum_topic_created: BaleForumTopicCreatedDTO | None = None
 
 
-class BaleCallbackQueryDTO(BaseDTO):
+class BaleCallbackQueryDTO(BaleDTO):
     """Callback triggered by an inline keyboard button."""
 
     id: str
@@ -352,7 +345,7 @@ class BaleCallbackQueryDTO(BaseDTO):
     data: str | None = None
 
 
-class BalePreCheckoutQueryDTO(BaseDTO):
+class BalePreCheckoutQueryDTO(BaleDTO):
     """Payment awaiting confirmation from the bot."""
 
     id: str
@@ -406,7 +399,7 @@ class BaleBotCommandDTO(BaseDTO):
     description: str = Field(..., min_length=1, max_length=256)
 
 
-class BaleSendMessageRequestDTO(BaseDTO):
+class BaleSendMessageRequestDTO(BaleDTO):
     """Request for ``sendMessage``."""
 
     chat_id: int | str
@@ -424,7 +417,7 @@ class BaleForwardMessageRequestDTO(BaseDTO):
     message_id: int
 
 
-class BaleSendMediaRequestDTO(BaseDTO):
+class BaleSendMediaRequestDTO(BaleDTO):
     """Request for the ``sendPhoto``/``sendAudio``/``sendDocument``/``sendVideo`` family.
 
     ``media`` may be a Bale ``file_id``, an HTTPS URL, or an uploaded ``BaleInputFileDTO``.
@@ -442,7 +435,7 @@ class BaleSendMediaRequestDTO(BaseDTO):
     height: int | None = Field(default=None, ge=0)
 
 
-class BaleEditMessageTextRequestDTO(BaseDTO):
+class BaleEditMessageTextRequestDTO(BaleDTO):
     """Request for ``editMessageText``."""
 
     chat_id: int | str
@@ -451,7 +444,7 @@ class BaleEditMessageTextRequestDTO(BaseDTO):
     reply_markup: BaleInlineKeyboardMarkupDTO | None = None
 
 
-class BaleAnswerCallbackQueryRequestDTO(BaseDTO):
+class BaleAnswerCallbackQueryRequestDTO(BaleDTO):
     """Request for ``answerCallbackQuery``."""
 
     callback_query_id: str

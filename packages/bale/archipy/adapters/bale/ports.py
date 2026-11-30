@@ -11,7 +11,6 @@ if TYPE_CHECKING:
     from archipy.models.dtos.bale_dtos import (
         BaleAnswerCallbackQueryRequestDTO,
         BaleBotCommandDTO,
-        BaleChatAction,
         BaleChatFullInfoDTO,
         BaleEditMessageTextRequestDTO,
         BaleFileDTO,
@@ -26,6 +25,7 @@ if TYPE_CHECKING:
         BaleUserDTO,
         BaleWebhookInfoDTO,
     )
+    from archipy.models.types.bale_types import BaleChatAction
 
 
 class BaleBotPort(ABC):
@@ -36,8 +36,8 @@ class BaleBotPort(ABC):
         """Return the bot identity.
 
         Raises:
-            UnauthenticatedError: If the token is invalid.
-            UnavailableError: If the Bale API is unreachable.
+            InvalidTokenError: If the token is invalid.
+            NetworkError: If the Bale API is unreachable.
         """
 
     @abstractmethod
@@ -131,6 +131,10 @@ class BaleBotPort(ABC):
     @abstractmethod
     def delete_my_commands(self) -> bool:
         """Clear the bot command menu."""
+
+    @abstractmethod
+    def close(self) -> None:
+        """Close the underlying HTTP client."""
 
 
 class AsyncBaleBotPort(ABC):
@@ -231,3 +235,7 @@ class AsyncBaleBotPort(ABC):
     @abstractmethod
     async def delete_my_commands(self) -> bool:
         """Clear the bot command menu."""
+
+    @abstractmethod
+    async def aclose(self) -> None:
+        """Close the underlying HTTP client."""

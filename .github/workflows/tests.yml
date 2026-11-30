@@ -72,9 +72,6 @@ jobs:
             - 'packages/scylladb/**'
             - 'features/scylladb_adapter.feature'
             - 'features/temporal_adapter.feature'
-          telegram:
-            - 'packages/telegram/**'
-            - 'features/telegram_adapter.feature'
           light_sql:
             - 'packages/minio/**'
             - 'features/minio_adapter.feature'
@@ -162,6 +159,8 @@ jobs:
             - 'features/saman_ipg_adapter.feature'
             - 'packages/rubika/**'
             - 'features/rubika_adapter.feature'
+            - 'packages/telegram/**'
+            - 'features/telegram_adapter.feature'
             - 'archipy/adapters/base/sqlalchemy/**'
             - 'features/sqlalchemy_multiple_databases.feature'
             - 'features/database_error_classification.feature'
@@ -201,6 +200,7 @@ jobs:
             - '!packages/scylladb/**'
             - '!packages/temporal/**'
             - '!packages/telegram/**'
+            - '!features/telegram_adapter.feature'
             - '!packages/minio/**'
             - '!packages/vault/**'
             - '!packages/postgres/**'
@@ -256,14 +256,12 @@ jobs:
             - '!features/otel_configuration.feature'
             - '!features/pydantic_ai_otel.feature'
             - '!features/parsian_ipg_adapter.feature'
-            - '!features/rubika_adapter.feature'
             - '!features/redis_adapter.feature'
             - '!features/saman_ipg_adapter.feature'
             - '!features/scylladb_adapter.feature'
             - '!features/sqlalchemy_multiple_databases.feature'
             - '!features/temporal_adapter.feature'
             - '!features/temporal_schedules_errors.feature'
-            - '!features/telegram_adapter.feature'
             - '!features/vault_adapter.feature'
             - '!features/app_utils.feature'
             - '!features/base_config.feature'
@@ -376,7 +374,6 @@ jobs:
             features/scylladb_adapter.feature
             features/temporal_adapter.feature
             features/temporal_schedules_errors.feature
-            features/telegram_adapter.feature
             features/vault_adapter.feature
             features/vault_adapter_apm.feature
             features/minio_adapter_apm.feature
@@ -479,10 +476,6 @@ jobs:
           name: Keycloak (FastAPI auth guards)
           features: >-
             features/keycloak_auth_guards.feature
-        - id: telegram
-          name: Telegram
-          features: >-
-            features/telegram_adapter.feature
         - id: light_sql
           name: MinIO, Vault, email and SQL (PostgreSQL, MySQL, SQLite)
           features: >-

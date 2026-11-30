@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+__lazy_modules__ = ["archipy.configs.base_config"]
+
 import json
 import logging
 import mimetypes
@@ -16,7 +18,6 @@ from archipy.configs.base_config import BaseConfig
 from archipy.models.dtos.bale_dtos import (
     BaleAnswerCallbackQueryRequestDTO,
     BaleBotCommandDTO,
-    BaleChatAction,
     BaleChatFullInfoDTO,
     BaleEditMessageTextRequestDTO,
     BaleFileDTO,
@@ -35,15 +36,18 @@ from archipy.models.dtos.bale_dtos import (
 )
 from archipy.models.dtos.base_dtos import BaseDTO
 from archipy.models.errors import (
+    BadGatewayError,
     ConfigurationError,
     ConflictError,
+    ConnectionTimeoutError,
     InternalError,
     InvalidArgumentError,
+    InvalidTokenError,
+    NetworkError,
     NotFoundError,
     PermissionDeniedError,
     RateLimitExceededError,
-    UnauthenticatedError,
-    UnavailableError,
+    ServiceUnavailableError,
 )
 
 if TYPE_CHECKING:
@@ -51,6 +55,7 @@ if TYPE_CHECKING:
 
     from archipy.configs.config_template import BaleConfig
     from archipy.models.errors.base_error import BaseError
+    from archipy.models.types.bale_types import BaleChatAction
 
 logger = logging.getLogger(__name__)
 
@@ -105,21 +110,21 @@ def _error_for(status: int, method: str, description: str | None, retry_after: i
     if description:
         details["description"] = description
     if status == HTTPStatus.UNAUTHORIZED:
-        return UnauthenticatedError(additional_data=details)
+        return InvalidTokenError(additional_data=details)
     if status == HTTPStatus.FORBIDDEN:
         return PermissionDeniedError(additional_data=details)
     if status == HTTPStatus.NOT_FOUND:
         return NotFoundError(resource_type=_API_RESOURCE, additional_data=details)
     if status == HTTPStatus.CONFLICT:
         return ConflictError(resource_type=_API_RESOURCE, additional_data=details)
-    if status == HTTPStatus.TOO_MANY_REQUESTS:
+    if status in {420, HTTPStatus.TOO_MANY_REQUESTS}:
         return RateLimitExceededError(
             rate_limit_type=_API_RESOURCE,
             retry_after=retry_after,
             additional_data=details,
         )
     if status >= HTTPStatus.INTERNAL_SERVER_ERROR:
-        return UnavailableError(resource_type=_API_RESOURCE, additional_data=details)
+        return ServiceUnavailableError(service=_API_RESOURCE, retry_after=retry_after, additional_data=details)
     if status >= HTTPStatus.BAD_REQUEST:
         return InvalidArgumentError(argument_name="Bale Bot API request", additional_data=details)
     return InternalError(error_code="BALE_API_ERROR", additional_data=details)
@@ -131,7 +136,10 @@ def _parse_response(response: httpx2.Response, method: str) -> object:
     except ValueError, ValidationError:
         if response.status_code >= HTTPStatus.BAD_REQUEST:
             raise _error_for(response.status_code, method, None, None) from None
-        raise InternalError(error_code="BALE_INVALID_RESPONSE", additional_data={"method": method}) from None
+        raise BadGatewayError(
+            gateway=_API_RESOURCE,
+            additional_data={"method": method, "reason": "invalid_response"},
+        ) from None
 
     if response.status_code >= HTTPStatus.BAD_REQUEST and envelope.ok:
         raise _error_for(response.status_code, method, envelope.description, None)
@@ -148,7 +156,10 @@ def _parse_response(response: httpx2.Response, method: str) -> object:
 
 def _require_bool(result: object, method: str) -> bool:
     if not isinstance(result, bool):
-        raise InternalError(error_code="BALE_INVALID_RESPONSE", additional_data={"method": method})
+        raise BadGatewayError(
+            gateway=_API_RESOURCE,
+            additional_data={"method": method, "reason": "invalid_response"},
+        )
     return result
 
 
@@ -156,14 +167,20 @@ def _validated_model[ModelT: BaseModel](model: type[ModelT], result: object, met
     try:
         return model.model_validate(result)
     except ValidationError as e:
-        raise InternalError(error_code="BALE_INVALID_RESPONSE", additional_data={"method": method}) from e
+        raise BadGatewayError(
+            gateway=_API_RESOURCE,
+            additional_data={"method": method, "reason": "invalid_response"},
+        ) from e
 
 
 def _validated[ResultT](adapter: TypeAdapter[ResultT], result: object, method: str) -> ResultT:
     try:
         return adapter.validate_python(result)
     except ValidationError as e:
-        raise InternalError(error_code="BALE_INVALID_RESPONSE", additional_data={"method": method}) from e
+        raise BadGatewayError(
+            gateway=_API_RESOURCE,
+            additional_data={"method": method, "reason": "invalid_response"},
+        ) from e
 
 
 def _dump(model: BaseModel) -> dict[str, object]:
@@ -227,7 +244,7 @@ class BaleBotAdapter(BaleBotPort):
     ) -> None:
         """Initialize the adapter and its HTTP client."""
         configs = config or BaseConfig.global_config().BALE
-        token = configs.TOKEN.get_secret_value() if configs.TOKEN is not None else ""
+        token = configs.TOKEN.get_secret_value().strip() if configs.TOKEN is not None else ""
         if not token:
             raise ConfigurationError(operation="bale", reason="BALE.TOKEN is not configured")
 
@@ -273,15 +290,20 @@ class BaleBotAdapter(BaleBotPort):
                 data=data,
                 files=files,
             )
-        except httpx2.RequestError as e:
-            raise UnavailableError(resource_type=_API_RESOURCE, additional_data={"method": method}) from e
+        except httpx2.TimeoutException:
+            # httpx embeds the request URL (and therefore the token) in its exceptions.
+            raise ConnectionTimeoutError(service=_API_RESOURCE, additional_data={"method": method}) from None
+        except httpx2.RequestError:
+            raise NetworkError(service=_API_RESOURCE, additional_data={"method": method}) from None
         return _parse_response(response, method)
 
     def _download(self, url: str, method: str) -> bytes:
         try:
             response = self._client.get(url)
-        except httpx2.RequestError as e:
-            raise UnavailableError(resource_type=_API_RESOURCE, additional_data={"method": method}) from e
+        except httpx2.TimeoutException:
+            raise ConnectionTimeoutError(service=_API_RESOURCE, additional_data={"method": method}) from None
+        except httpx2.RequestError:
+            raise NetworkError(service=_API_RESOURCE, additional_data={"method": method}) from None
         if response.status_code >= HTTPStatus.BAD_REQUEST:
             raise _error_for(response.status_code, method, None, None)
         return response.content
@@ -301,8 +323,8 @@ class BaleBotAdapter(BaleBotPort):
             The bot user.
 
         Raises:
-            UnauthenticatedError: If the token is invalid.
-            UnavailableError: If the Bale API is unreachable.
+            InvalidTokenError: If the token is invalid.
+            NetworkError: If the Bale API is unreachable.
         """
         return _validated_model(BaleUserDTO, self._request("getMe"), "getMe")
 
@@ -595,7 +617,7 @@ class AsyncBaleBotAdapter(AsyncBaleBotPort):
     ) -> None:
         """Initialize the async adapter and its HTTP client."""
         configs = config or BaseConfig.global_config().BALE
-        token = configs.TOKEN.get_secret_value() if configs.TOKEN is not None else ""
+        token = configs.TOKEN.get_secret_value().strip() if configs.TOKEN is not None else ""
         if not token:
             raise ConfigurationError(operation="bale", reason="BALE.TOKEN is not configured")
 
@@ -641,15 +663,20 @@ class AsyncBaleBotAdapter(AsyncBaleBotPort):
                 data=data,
                 files=files,
             )
-        except httpx2.RequestError as e:
-            raise UnavailableError(resource_type=_API_RESOURCE, additional_data={"method": method}) from e
+        except httpx2.TimeoutException:
+            # httpx embeds the request URL (and therefore the token) in its exceptions.
+            raise ConnectionTimeoutError(service=_API_RESOURCE, additional_data={"method": method}) from None
+        except httpx2.RequestError:
+            raise NetworkError(service=_API_RESOURCE, additional_data={"method": method}) from None
         return _parse_response(response, method)
 
     async def _download(self, url: str, method: str) -> bytes:
         try:
             response = await self._client.get(url)
-        except httpx2.RequestError as e:
-            raise UnavailableError(resource_type=_API_RESOURCE, additional_data={"method": method}) from e
+        except httpx2.TimeoutException:
+            raise ConnectionTimeoutError(service=_API_RESOURCE, additional_data={"method": method}) from None
+        except httpx2.RequestError:
+            raise NetworkError(service=_API_RESOURCE, additional_data={"method": method}) from None
         if response.status_code >= HTTPStatus.BAD_REQUEST:
             raise _error_for(response.status_code, method, None, None)
         return response.content
@@ -669,8 +696,8 @@ class AsyncBaleBotAdapter(AsyncBaleBotPort):
             The bot user.
 
         Raises:
-            UnauthenticatedError: If the token is invalid.
-            UnavailableError: If the Bale API is unreachable.
+            InvalidTokenError: If the token is invalid.
+            NetworkError: If the Bale API is unreachable.
         """
         return _validated_model(BaleUserDTO, await self._request("getMe"), "getMe")
 

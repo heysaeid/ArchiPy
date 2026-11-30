@@ -146,11 +146,6 @@ options:
 show_root_toc_entry: false
 heading_level: 3
 
-::: archipy.configs.config_template.BaleConfig
-options:
-show_root_toc_entry: false
-heading_level: 3
-
 ::: archipy.configs.config_template.PydanticAIConfig
 options:
 show_root_toc_entry: false
@@ -205,7 +200,17 @@ heading_level: 3
 
 ### Messaging Configs
 
-::: archipy.configs.config_template.RubikaBotConfig
+::: archipy.configs.config_template.BaleConfig
+options:
+show_root_toc_entry: false
+heading_level: 3
+
+::: archipy.configs.config_template.RubikaConfig
+options:
+show_root_toc_entry: false
+heading_level: 3
+
+::: archipy.configs.config_template.TelegramConfig
 options:
 show_root_toc_entry: false
 heading_level: 3

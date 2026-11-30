@@ -12,16 +12,16 @@ asynchronous client. Requests and responses are typed DTOs; transport failures a
 
 Abstract contracts for synchronous and asynchronous Rubika bot clients.
 
-::: archipy.adapters.messaging.rubika.ports
+::: archipy.adapters.rubika.ports
 options:
 show_root_toc_entry: false
 heading_level: 3
 
 ## Adapters
 
-Concrete `httpx2`-backed implementations. The bot token is read from `RUBIKA_BOT__TOKEN` and never logged.
+Concrete `httpx2`-backed implementations. The bot token is read from `RUBIKA__TOKEN` and never logged.
 
-::: archipy.adapters.messaging.rubika.adapters
+::: archipy.adapters.rubika.adapters
 options:
 show_root_toc_entry: false
 heading_level: 3
@@ -30,7 +30,7 @@ heading_level: 3
 
 Helpers that validate and parse `receiveUpdate` and `receiveInlineMessage` bodies.
 
-::: archipy.adapters.messaging.rubika.webhooks
+::: archipy.adapters.rubika.webhooks
 options:
 show_root_toc_entry: false
 heading_level: 3

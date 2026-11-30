@@ -13,16 +13,16 @@ uv add "archipy[telegram]"
 ## Usage
 
 ```python
-from archipy.adapters.telegram.adapters import TelegramBotAdapter
+from archipy.adapters.telegram import TelegramBotAdapter
 
 async with TelegramBotAdapter() as bot:
     me = await bot.get_me()
     await bot.send_message(me.id, "Hello from ArchiPy")
 ```
 
-The adapter reads its settings from the `TELEGRAM` section of the global config, for example `TELEGRAM__BOT_TOKEN` and
+The adapter reads its settings from the `TELEGRAM` section of the global config, for example `TELEGRAM__TOKEN` and
 `TELEGRAM__BASE_URL` environment variables.
 
-Classes in `archipy.adapters.telegram.adapters`: `TelegramBotAdapter`.
+Classes in `archipy.adapters.telegram`: `TelegramBotAdapter`.
 
 See the [Telegram tutorial](https://syntaxarc.github.io/ArchiPy/tutorials/adapters/telegram/) for the full API.

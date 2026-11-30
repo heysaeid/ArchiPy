@@ -10,7 +10,7 @@ uv add "archipy[bale]"
 ```
 
 ```python
-from archipy.adapters.bale.adapters import BaleBotAdapter
+from archipy.adapters.bale import BaleBotAdapter
 from archipy.models.dtos.bale_dtos import BaleSendMessageRequestDTO
 
 with BaleBotAdapter() as bot:

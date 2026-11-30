@@ -247,6 +247,7 @@ pymdownx.emoji.emoji_generator = "zensical.extensions.emoji.to_svg"
 [project.plugins.mkdocstrings.handlers.python]
 paths = [
     ".",
+    "packages/bale",
     "packages/elasticsearch",
     "packages/kafka",
     "packages/keycloak",
@@ -255,6 +256,7 @@ paths = [
     "packages/parsian-ipg",
     "packages/postgres",
     "packages/redis",
+    "packages/rubika",
     "packages/saman-ipg",
     "packages/scylladb",
     "packages/sqlite",

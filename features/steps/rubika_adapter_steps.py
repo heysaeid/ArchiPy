@@ -7,10 +7,10 @@ import httpx2
 from behave import given, then, when
 from pydantic import SecretStr
 
-from archipy.adapters.messaging.rubika import adapters as rubika_adapters
-from archipy.adapters.messaging.rubika.webhooks import parse_inline_message, parse_update
+from archipy.adapters.rubika import adapters as rubika_adapters
+from archipy.adapters.rubika.webhooks import parse_inline_message, parse_update
 from archipy.configs.base_config import BaseConfig
-from archipy.configs.config_template import RubikaBotConfig
+from archipy.configs.config_template import RubikaConfig
 from archipy.models.dtos.rubika import (
     ForwardMessageRequestDTO,
     GetUpdatesRequestDTO,
@@ -103,7 +103,7 @@ def _state(context):
 
 
 def _make_config(token, base_url=BASE_URL, timeout=None, proxies=None):
-    return RubikaBotConfig(
+    return RubikaConfig(
         TOKEN=SecretStr(token) if token is not None else None,
         BASE_URL=base_url,
         TIMEOUT=timeout or 30,
@@ -244,7 +244,7 @@ def step_given_failure(context, endpoint, failure):
 
 @given('the global Rubika token is "{token}"')
 def step_given_global_token(context, token):
-    rubika_config = BaseConfig.global_config().RUBIKA_BOT
+    rubika_config = BaseConfig.global_config().RUBIKA
     original = rubika_config.TOKEN
     rubika_config.TOKEN = SecretStr(token)
     context.add_cleanup(setattr, rubika_config, "TOKEN", original)
@@ -515,10 +515,10 @@ def step_then_error_code(context, error_code):
     assert exception.additional_data.get("error_code") == error_code
 
 
-@then('the Rubika failure carries resource type "{resource_type}"')
-def step_then_resource_type(context, resource_type):
+@then('the Rubika failure carries service "{service}"')
+def step_then_service(context, service):
     exception = get_current_scenario_context(context).get("error")
-    assert exception.additional_data.get("resource_type") == resource_type
+    assert exception.additional_data.get("service") == service
 
 
 @then('the Rubika debug logs mention method "{method}" but not "{secret}"')

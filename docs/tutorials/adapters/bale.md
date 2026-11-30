@@ -42,7 +42,7 @@ config = BaleConfig(
 )
 ```
 
-> **Warning:** The bot token is part of every Bale request URL. Keep `httpx` logging at `WARNING` or higher in
+> **Warning:** The bot token is part of every Bale request URL. Keep `httpx2` logging at `WARNING` or higher in
 > production so the token never reaches application logs.
 
 ## Basic Usage
@@ -52,7 +52,7 @@ config = BaleConfig(
 ```python
 import logging
 
-from archipy.adapters.bale.adapters import BaleBotAdapter
+from archipy.adapters.bale import BaleBotAdapter
 
 logger = logging.getLogger(__name__)
 
@@ -66,7 +66,7 @@ with BaleBotAdapter() as bot:
 ```python
 import logging
 
-from archipy.adapters.bale.adapters import BaleBotAdapter
+from archipy.adapters.bale import BaleBotAdapter
 from archipy.models.dtos.bale_dtos import (
     BaleInlineKeyboardButtonDTO,
     BaleInlineKeyboardMarkupDTO,
@@ -103,7 +103,7 @@ the request.
 ```python
 import logging
 
-from archipy.adapters.bale.adapters import BaleBotAdapter
+from archipy.adapters.bale import BaleBotAdapter
 from archipy.models.dtos.bale_dtos import BaleGetUpdatesRequestDTO
 
 logger = logging.getLogger(__name__)
@@ -131,7 +131,7 @@ with BaleBotAdapter() as bot:
 ```python
 import logging
 
-from archipy.adapters.bale.adapters import BaleBotAdapter
+from archipy.adapters.bale import BaleBotAdapter
 from archipy.models.dtos.bale_dtos import BaleAnswerCallbackQueryRequestDTO
 
 logger = logging.getLogger(__name__)
@@ -156,7 +156,7 @@ Send a local file with a typed `BaleInputFileDTO`:
 import logging
 from pathlib import Path
 
-from archipy.adapters.bale.adapters import BaleBotAdapter
+from archipy.adapters.bale import BaleBotAdapter
 from archipy.models.dtos.bale_dtos import BaleInputFileDTO, BaleSendMediaRequestDTO
 
 logger = logging.getLogger(__name__)
@@ -181,7 +181,7 @@ Download a file by `file_id`:
 ```python
 import logging
 
-from archipy.adapters.bale.adapters import BaleBotAdapter
+from archipy.adapters.bale import BaleBotAdapter
 
 logger = logging.getLogger(__name__)
 
@@ -198,7 +198,7 @@ Bale accepts `file_id`, an HTTPS URL, or a multipart upload. Uploaded images are
 ```python
 import logging
 
-from archipy.adapters.bale.adapters import BaleBotAdapter
+from archipy.adapters.bale import BaleBotAdapter
 from archipy.models.dtos.bale_dtos import BaleSetWebhookRequestDTO
 
 logger = logging.getLogger(__name__)
@@ -224,7 +224,7 @@ update = BaleUpdateDTO.model_validate(payload)
 import asyncio
 import logging
 
-from archipy.adapters.bale.adapters import AsyncBaleBotAdapter
+from archipy.adapters.bale import AsyncBaleBotAdapter
 
 logger = logging.getLogger(__name__)
 
@@ -249,13 +249,15 @@ methods.
 
 | Bale response           | ArchiPy error                 |
 |-------------------------|-------------------------------|
-| `401 Unauthorized`      | `UnauthenticatedError`        |
+| `401 Unauthorized`      | `InvalidTokenError`           |
 | `403 Forbidden`         | `PermissionDeniedError`       |
 | `404 Not Found`         | `NotFoundError`               |
 | `409 Conflict`          | `ConflictError`               |
-| `429 Too Many Requests` | `RateLimitExceededError`      |
-| `5xx` / network failure | `UnavailableError`            |
-| Invalid response body   | `InternalError`               |
+| `420 Flood` / `429`     | `RateLimitExceededError`      |
+| `5xx`                   | `ServiceUnavailableError`     |
+| Timeout                 | `ConnectionTimeoutError`      |
+| Network failure         | `NetworkError`                |
+| Invalid response body   | `BadGatewayError`             |
 
 `RateLimitExceededError` carries Bale's `retry_after` value in `additional_data`, so callers can wait before retrying.
 The adapter never retries automatically; retry policy belongs to the application.

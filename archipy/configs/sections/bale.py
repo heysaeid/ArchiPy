@@ -1,6 +1,6 @@
 """Bale Messenger bot configuration."""
 
-from pydantic import BaseModel, Field, HttpUrl, SecretStr, field_validator
+from pydantic import BaseModel, ConfigDict, Field, HttpUrl, SecretStr, field_validator
 
 _BASE_URL_HTTPS_ERROR = "Bale Bot API base URL must use HTTPS"
 
@@ -15,6 +15,8 @@ class BaleConfig(BaseModel):
         TIMEOUT: Seconds to wait for a Bale API response; keep it above the ``getUpdates`` timeout.
         PROXIES: Optional proxy settings; the first configured scheme is used.
     """
+
+    model_config = ConfigDict(extra="forbid")
 
     TOKEN: SecretStr | None = Field(default=None, description="Bot token issued by Bale BotFather")
     BASE_URL: HttpUrl = Field(default=HttpUrl("https://tapi.bale.ai"), description="Bale Bot API origin")
