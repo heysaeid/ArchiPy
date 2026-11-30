@@ -262,7 +262,7 @@ methods.
 `RateLimitExceededError` carries Bale's `retry_after` value in `additional_data`, so callers can wait before retrying.
 The adapter never retries automatically; retry policy belongs to the application.
 
-## Scope
+### Scope
 
 The adapter covers the core bot surface: identity, long polling, webhooks, text and media messages, edits, deletes,
 callbacks, file download, chat lookup, and the command menu. Sticker management, group administration, forum topic

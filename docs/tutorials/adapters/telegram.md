@@ -165,6 +165,8 @@ except FileTooLargeError as error:
     logger.warning("File is larger than the allowed size: %s", error.additional_data)
 ```
 
+## Advanced Usage
+
 ### Calling other Bot API methods
 
 Methods without a typed wrapper remain available through `call_method`:
