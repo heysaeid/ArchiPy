@@ -46,6 +46,7 @@ from archipy.configs.config_template import (
     PostgresSQLAlchemyConfig,
     PydanticAIConfig,
     RedisConfig,
+    RubikaBotConfig,
     SamanShaparakConfig,
     ScyllaDBConfig,
     SQLAlchemyConfig,
@@ -101,6 +102,7 @@ class BaseConfig[R](BaseSettings):
         POSTGRES_SQLALCHEMY (PostgresSQLAlchemyConfig): PostgreSQL SQLAlchemy configuration
         PYDANTIC_AI (PydanticAIConfig): Pydantic AI instrumentation configuration
         REDIS (RedisConfig): Redis cache configuration
+        RUBIKA_BOT (RubikaBotConfig): Rubika messaging bot configuration
         SAMAN_SHAPARAK (SamanShaparakConfig): Saman Shaparak (SEP) payment gateway configuration
         SCYLLADB (ScyllaDBConfig): ScyllaDB/Cassandra database configuration
         SQLALCHEMY (SQLAlchemyConfig): Database ORM configuration
@@ -219,6 +221,7 @@ class BaseConfig[R](BaseSettings):
     SAMAN_SHAPARAK: SamanShaparakConfig = SamanShaparakConfig()
     PYDANTIC_AI: PydanticAIConfig = PydanticAIConfig()
     REDIS: RedisConfig = RedisConfig()
+    RUBIKA_BOT: RubikaBotConfig = RubikaBotConfig()
     SCYLLADB: ScyllaDBConfig = ScyllaDBConfig()
     SQLALCHEMY: SQLAlchemyConfig = SQLAlchemyConfig()
     STARROCKS_SQLALCHEMY: StarRocksSQLAlchemyConfig = StarRocksSQLAlchemyConfig()

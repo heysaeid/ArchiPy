@@ -28,6 +28,7 @@ implementation).
 | [Vault](vault.md)                       | HashiCorp Vault secrets, leases, and transit adapter                 |
 | [Email](email.md)                       | Email service adapter                                                |
 | [Payment Gateways](payment_gateways.md) | Internet payment gateway adapters (Parsian Shaparak, Saman Shaparak) |
+| [Rubika](rubika.md)                     | Rubika messaging bot adapter (Bot API v3)                            |
 
 ## Source Code
 
@@ -55,3 +56,4 @@ package per adapter)
 | Vault            | 🟢 Stable | Production-ready |
 | Email            | 🟢 Stable | Production-ready |
 | Payment Gateways | 🟢 Stable | Production-ready |
+| Rubika           | 🟡 Beta   | API may change   |

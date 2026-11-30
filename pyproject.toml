@@ -52,6 +52,7 @@ pydantic-ai = [
     "pydantic-ai-slim>=2.77.0",
 ]
 redis = ["archipy-redis==0.1.0"]  # Pinned to core version on publish flow!
+rubika = ["archipy-rubika==0.1.0"]  # Pinned to core version on publish flow!
 saman-ipg = ["archipy-saman-ipg==0.1.0"]  # Pinned to core version on publish flow!
 scheduler = ["apscheduler>=3.11.3"]
 scylladb = ["archipy-scylladb==0.1.0"]  # Pinned to core version on publish flow!
@@ -110,6 +111,7 @@ archipy-mysql = { workspace = true }
 archipy-sqlite = { workspace = true }
 archipy-starrocks = { workspace = true }
 archipy-parsian-ipg = { workspace = true }
+archipy-rubika = { workspace = true }
 archipy-saman-ipg = { workspace = true }
 
 [dependency-groups]
@@ -207,7 +209,7 @@ lint.select = [
 lint.ignore = []
 
 # Define source directories
-src = ["archipy", "packages/redis", "packages/elasticsearch", "packages/kafka", "packages/keycloak", "packages/minio", "packages/scylladb", "packages/temporal", "packages/vault", "packages/postgres", "packages/mysql", "packages/sqlite", "packages/starrocks", "packages/parsian-ipg", "packages/saman-ipg"]
+src = ["archipy", "packages/redis", "packages/elasticsearch", "packages/kafka", "packages/keycloak", "packages/minio", "packages/scylladb", "packages/temporal", "packages/vault", "packages/postgres", "packages/mysql", "packages/sqlite", "packages/starrocks", "packages/parsian-ipg", "packages/rubika", "packages/saman-ipg"]
 
 exclude = [
     "features/*",

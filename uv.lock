@@ -17,6 +17,7 @@ members = [
     "archipy-parsian-ipg",
     "archipy-postgres",
     "archipy-redis",
+    "archipy-rubika",
     "archipy-saman-ipg",
     "archipy-scylladb",
     "archipy-sqlite",
@@ -413,6 +414,9 @@ pydantic-ai = [
 redis = [
     { name = "archipy-redis" },
 ]
+rubika = [
+    { name = "archipy-rubika" },
+]
 saman-ipg = [
     { name = "archipy-saman-ipg" },
 ]
@@ -491,6 +495,7 @@ requires-dist = [
     { name = "archipy-parsian-ipg", extras = ["sync"], marker = "extra == 'parsian-ipg'", editable = "packages/parsian-ipg" },
     { name = "archipy-postgres", marker = "extra == 'postgres'", editable = "packages/postgres" },
     { name = "archipy-redis", marker = "extra == 'redis'", editable = "packages/redis" },
+    { name = "archipy-rubika", marker = "extra == 'rubika'", editable = "packages/rubika" },
     { name = "archipy-saman-ipg", marker = "extra == 'saman-ipg'", editable = "packages/saman-ipg" },
     { name = "archipy-scylladb", marker = "extra == 'scylladb'", editable = "packages/scylladb" },
     { name = "archipy-sqlite", marker = "extra == 'aiosqlite'", editable = "packages/sqlite" },
@@ -533,7 +538,7 @@ requires-dist = [
     { name = "sqlalchemy", extras = ["asyncio"], marker = "extra == 'sqlalchemy-async'", specifier = ">=2.1.9" },
     { name = "testcontainers", extras = ["elasticsearch", "minio", "mysql", "vault"], marker = "extra == 'testcontainers'", specifier = ">=4.15.0" },
 ]
-provides-extras = ["aiosqlite", "behave", "cache", "dependency-injection", "elasticsearch", "elasticsearch-async", "fakeredis", "fastapi", "grpc", "jwt", "kafka", "keycloak", "minio", "parsian-ipg", "parsian-ipg-async", "mysql", "mysql-async", "postgres", "pydantic-ai", "redis", "saman-ipg", "scheduler", "scylladb", "sqlalchemy", "sqlalchemy-async", "starrocks", "starrocks-async", "temporalio", "testcontainers", "vault", "otel", "otel-grpc", "otel-sqlalchemy", "otel-redis", "otel-kafka", "otel-scylladb", "otel-minio", "otel-pydantic-ai"]
+provides-extras = ["aiosqlite", "behave", "cache", "dependency-injection", "elasticsearch", "elasticsearch-async", "fakeredis", "fastapi", "grpc", "jwt", "kafka", "keycloak", "minio", "parsian-ipg", "parsian-ipg-async", "mysql", "mysql-async", "postgres", "pydantic-ai", "redis", "rubika", "saman-ipg", "scheduler", "scylladb", "sqlalchemy", "sqlalchemy-async", "starrocks", "starrocks-async", "temporalio", "testcontainers", "vault", "otel", "otel-grpc", "otel-sqlalchemy", "otel-redis", "otel-kafka", "otel-scylladb", "otel-minio", "otel-pydantic-ai"]
 
 [package.metadata.requires-dev]
 dev = [
@@ -710,6 +715,21 @@ dependencies = [
 requires-dist = [
     { name = "archipy", editable = "." },
     { name = "redis", extras = ["hiredis"], specifier = ">=8.2.0" },
+]
+
+[[package]]
+name = "archipy-rubika"
+version = "0.1.0"
+source = { editable = "packages/rubika" }
+dependencies = [
+    { name = "archipy" },
+    { name = "httpx2", extra = ["socks"] },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "archipy", editable = "." },
+    { name = "httpx2", extras = ["socks"], specifier = ">=2.16.2" },
 ]
 
 [[package]]
