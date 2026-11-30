@@ -9,7 +9,7 @@ if TYPE_CHECKING:
     from collections.abc import Mapping
     from pathlib import Path
 
-    from archipy.models.dtos.telegram_dtos import (
+    from archipy.models.dtos.telegram import (
         TelegramFileDTO,
         TelegramMessageDTO,
         TelegramUpdateDTO,

@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from archipy.models.dtos.bale_dtos import (
+    from archipy.models.dtos.bale import (
         BaleAnswerCallbackQueryRequestDTO,
         BaleBotCommandDTO,
         BaleChatFullInfoDTO,

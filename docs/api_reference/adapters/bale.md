@@ -30,7 +30,7 @@ heading_level: 3
 
 Request and response DTOs used by the adapter.
 
-::: archipy.models.dtos.bale_dtos
+::: archipy.models.dtos.bale
 options:
 show_root_toc_entry: false
 heading_level: 3

@@ -67,7 +67,7 @@ with BaleBotAdapter() as bot:
 import logging
 
 from archipy.adapters.bale import BaleBotAdapter
-from archipy.models.dtos.bale_dtos import (
+from archipy.models.dtos.bale import (
     BaleInlineKeyboardButtonDTO,
     BaleInlineKeyboardMarkupDTO,
     BaleSendMessageRequestDTO,
@@ -104,7 +104,7 @@ the request.
 import logging
 
 from archipy.adapters.bale import BaleBotAdapter
-from archipy.models.dtos.bale_dtos import BaleGetUpdatesRequestDTO
+from archipy.models.dtos.bale import BaleGetUpdatesRequestDTO
 
 logger = logging.getLogger(__name__)
 
@@ -132,7 +132,7 @@ with BaleBotAdapter() as bot:
 import logging
 
 from archipy.adapters.bale import BaleBotAdapter
-from archipy.models.dtos.bale_dtos import BaleAnswerCallbackQueryRequestDTO
+from archipy.models.dtos.bale import BaleAnswerCallbackQueryRequestDTO
 
 logger = logging.getLogger(__name__)
 
@@ -157,7 +157,7 @@ import logging
 from pathlib import Path
 
 from archipy.adapters.bale import BaleBotAdapter
-from archipy.models.dtos.bale_dtos import BaleInputFileDTO, BaleSendMediaRequestDTO
+from archipy.models.dtos.bale import BaleInputFileDTO, BaleSendMediaRequestDTO
 
 logger = logging.getLogger(__name__)
 
@@ -199,7 +199,7 @@ Bale accepts `file_id`, an HTTPS URL, or a multipart upload. Uploaded images are
 import logging
 
 from archipy.adapters.bale import BaleBotAdapter
-from archipy.models.dtos.bale_dtos import BaleSetWebhookRequestDTO
+from archipy.models.dtos.bale import BaleSetWebhookRequestDTO
 
 logger = logging.getLogger(__name__)
 
@@ -212,7 +212,7 @@ Bale only delivers webhooks over HTTPS on ports 443 and 88; the request model re
 Parse the request body with the same models used by polling:
 
 ```python
-from archipy.models.dtos.bale_dtos import BaleUpdateDTO
+from archipy.models.dtos.bale import BaleUpdateDTO
 
 payload = {"update_id": 1, "message": {"message_id": 5, "date": 1700000000, "chat": {"id": 7, "type": "private"}}}
 update = BaleUpdateDTO.model_validate(payload)

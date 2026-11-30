@@ -26,6 +26,15 @@ options:
 show_root_toc_entry: false
 heading_level: 3
 
+## Models
+
+Typed request and response DTOs used by the Rubika adapter.
+
+::: archipy.models.dtos.rubika
+options:
+show_root_toc_entry: false
+heading_level: 3
+
 ## Webhooks
 
 Helpers that validate and parse `receiveUpdate` and `receiveInlineMessage` bodies.

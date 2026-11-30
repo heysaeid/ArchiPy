@@ -8,7 +8,7 @@ from pydantic import ValidationError
 
 from archipy.adapters.bale import AsyncBaleBotAdapter, BaleBotAdapter
 from archipy.configs.config_template import BaleConfig
-from archipy.models.dtos.bale_dtos import (
+from archipy.models.dtos.bale import (
     BaleAnswerCallbackQueryRequestDTO,
     BaleBotCommandDTO,
     BaleEditMessageTextRequestDTO,

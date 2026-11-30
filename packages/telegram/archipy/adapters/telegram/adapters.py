@@ -17,7 +17,7 @@ from pydantic import BaseModel, ValidationError
 from archipy.adapters.telegram.ports import TelegramBotPort
 from archipy.configs.base_config import BaseConfig
 from archipy.configs.config_template import TelegramConfig
-from archipy.models.dtos.telegram_dtos import (
+from archipy.models.dtos.telegram import (
     TelegramFileDTO,
     TelegramMessageDTO,
     TelegramUpdateDTO,

@@ -84,7 +84,7 @@ DTOs for composing email messages including recipients, subject, body, and attac
 
 Typed Bale Messenger Bot API objects for users, chats, messages, media, keyboards, updates, webhooks, and requests.
 
-::: archipy.models.dtos.bale_dtos
+::: archipy.models.dtos.bale
     options:
       heading_level: 3
       show_source: false
@@ -102,7 +102,7 @@ Payload models for the Rubika Bot API: chats, messages, updates, keypads, metada
 
 Typed Telegram Bot API objects for users, chats, messages, media, updates, webhooks, and files.
 
-::: archipy.models.dtos.telegram_dtos
+::: archipy.models.dtos.telegram
     options:
       heading_level: 3
       show_source: false

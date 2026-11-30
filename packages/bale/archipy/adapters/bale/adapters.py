@@ -15,7 +15,7 @@ from pydantic import BaseModel, TypeAdapter, ValidationError
 
 from archipy.adapters.bale.ports import AsyncBaleBotPort, BaleBotPort
 from archipy.configs.base_config import BaseConfig
-from archipy.models.dtos.bale_dtos import (
+from archipy.models.dtos.bale import (
     BaleAnswerCallbackQueryRequestDTO,
     BaleBotCommandDTO,
     BaleChatFullInfoDTO,

@@ -25,3 +25,12 @@ Concrete Telegram Bot API adapter backed by **httpx2** with typed DTOs and Archi
     options:
       show_root_toc_entry: false
       heading_level: 3
+
+## Models
+
+Typed Bot API response objects used by the Telegram adapter.
+
+::: archipy.models.dtos.telegram
+    options:
+      show_root_toc_entry: false
+      heading_level: 3
