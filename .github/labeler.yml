@@ -1,3 +1,6 @@
+area:bale:
+  - changed-files:
+      - any-glob-to-any-file: "packages/bale/**"
 area:elasticsearch:
   - changed-files:
       - any-glob-to-any-file: "packages/elasticsearch/**"

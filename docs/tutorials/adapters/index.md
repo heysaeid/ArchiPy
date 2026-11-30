@@ -12,6 +12,7 @@ your business logic and external dependencies.
 
 | Adapter                                 | Purpose                        | Example                                                   | API Reference                                           |
 |-----------------------------------------|--------------------------------|-----------------------------------------------------------|---------------------------------------------------------|
+| [Bale](bale.md)                         | Messenger bot                  | Build Bale bots with polling or webhooks                  | [API](../../api_reference/adapters/bale.md)             |
 | [Email](email.md)                       | Email sending interface        | Connect to SMTP servers for sending emails                | [API](../../api_reference/adapters/email.md)            |
 | [Keycloak](keycloak.md)                 | Authentication & authorization | User management and access control with Keycloak          | [API](../../api_reference/adapters/keycloak.md)         |
 | [Kafka](kafka.md)                       | Message streaming              | Event-driven architectures with Apache Kafka              | [API](../../api_reference/adapters/kafka.md)            |

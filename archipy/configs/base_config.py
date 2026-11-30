@@ -29,6 +29,7 @@ from pydantic_settings import (
 
 from archipy.configs.config_template import (
     AuthConfig,
+    BaleConfig,
     DatetimeConfig,
     ElasticsearchConfig,
     EmailConfig,
@@ -83,6 +84,7 @@ class BaseConfig[R](BaseSettings):
     Attributes:
         APP_NAME (str | None): Application identity; synced into nested configs in ``customize()``
         AUTH (AuthConfig): Authentication and security settings
+        BALE (BaleConfig): Bale Messenger bot configuration
         DATETIME (DatetimeConfig): Date/time handling configuration
         ELASTIC (ElasticsearchConfig): Elasticsearch configuration
         EMAIL (EmailConfig): Email service configuration
@@ -202,6 +204,7 @@ class BaseConfig[R](BaseSettings):
 
     APP_NAME: str | None = None
     AUTH: AuthConfig = AuthConfig()
+    BALE: BaleConfig = BaleConfig()
     DATETIME: DatetimeConfig = DatetimeConfig()
     ELASTIC: ElasticsearchConfig = ElasticsearchConfig()
     EMAIL: EmailConfig = EmailConfig()

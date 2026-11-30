@@ -37,6 +37,7 @@ nav = [
             { "Temporal" = "tutorials/adapters/temporal.md" },
             { "Vault" = "tutorials/adapters/vault.md" },
             { "Email" = "tutorials/adapters/email.md" },
+            { "Bale" = "tutorials/adapters/bale.md" },
             { "Payment Gateways" = "tutorials/adapters/payment_gateways.md" },
         ] },
         { "Helpers" = [
@@ -77,6 +78,7 @@ nav = [
             { "Temporal" = "api_reference/adapters/temporal.md" },
             { "Vault" = "api_reference/adapters/vault.md" },
             { "Email" = "api_reference/adapters/email.md" },
+            { "Bale" = "api_reference/adapters/bale.md" },
             { "Payment Gateways" = "api_reference/adapters/payment_gateways.md" },
         ] },
         { "Configs" = "api_reference/configs.md" },

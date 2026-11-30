@@ -14,6 +14,7 @@ implementation).
 | Adapter                                 | Description                                                          |
 |-----------------------------------------|----------------------------------------------------------------------|
 | [Base SQLAlchemy](base.md)              | Shared SQLAlchemy session management and base CRUD adapter           |
+| [Bale](bale.md)                         | Bale Messenger Bot API adapter (sync and async)                      |
 | [Redis](redis.md)                       | Redis cache, pub/sub, and RediSearch adapter                         |
 | [PostgreSQL](postgres.md)               | PostgreSQL database adapter via SQLAlchemy                           |
 | [MySQL](mysql.md)                       | MySQL database adapter via SQLAlchemy                                |
@@ -41,6 +42,7 @@ package per adapter)
 | Adapter          | Status    | Notes            |
 |------------------|-----------|------------------|
 | Base SQLAlchemy  | 🟢 Stable | Production-ready |
+| Bale             | 🟡 Beta   | API may change   |
 | Redis            | 🟢 Stable | Production-ready |
 | PostgreSQL       | 🟢 Stable | Production-ready |
 | MySQL            | 🟢 Stable | Production-ready |

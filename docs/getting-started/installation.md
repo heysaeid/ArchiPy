@@ -89,6 +89,7 @@ package (see [Adapter extras and workspace packages](#adapter-extras-and-workspa
 | `archipy[parsian-ipg]`          | Parsian payment gateway (`archipy-parsian-ipg[sync]`: zeep, requests); workspace     | Sync        |
 | `archipy[parsian-ipg-async]`    | Parsian payment gateway (`archipy-parsian-ipg[async]`: zeep, httpx2); workspace      | Async       |
 | `archipy[saman-ipg]`            | Saman payment gateway (`archipy-saman-ipg`: httpx2); workspace                       | Sync, async |
+| `archipy[bale]`                 | Bale Messenger bot adapter (`archipy-bale`: httpx2); workspace                       | Sync, async |
 | `archipy[fastapi]`              | FastAPI integration with middleware and utilities                                    | Async       |
 | `archipy[grpc]`                 | gRPC, health checking and protobuf for interceptors                                  | Sync, async |
 | `archipy[pydantic-ai]`          | Pydantic AI (`pydantic-ai-slim`) agent integration                                   | Async       |
