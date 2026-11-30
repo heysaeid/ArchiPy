@@ -35,6 +35,15 @@ options:
 show_root_toc_entry: false
 heading_level: 3
 
+## Telegram Types
+
+Enumerations and JSON type aliases used by the Telegram Bot API adapter.
+
+::: archipy.models.types.telegram_types
+options:
+show_root_toc_entry: false
+heading_level: 3
+
 ## Sort Order Type
 
 Enumeration of sort order directions (ascending, descending).

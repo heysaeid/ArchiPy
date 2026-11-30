@@ -72,6 +72,9 @@ jobs:
             - 'packages/scylladb/**'
             - 'features/scylladb_adapter.feature'
             - 'features/temporal_adapter.feature'
+          telegram:
+            - 'packages/telegram/**'
+            - 'features/telegram_adapter.feature'
           light_sql:
             - 'packages/minio/**'
             - 'features/minio_adapter.feature'
@@ -193,6 +196,7 @@ jobs:
             - '!packages/elasticsearch/**'
             - '!packages/scylladb/**'
             - '!packages/temporal/**'
+            - '!packages/telegram/**'
             - '!packages/minio/**'
             - '!packages/vault/**'
             - '!packages/postgres/**'
@@ -250,6 +254,7 @@ jobs:
             - '!features/sqlalchemy_multiple_databases.feature'
             - '!features/temporal_adapter.feature'
             - '!features/temporal_schedules_errors.feature'
+            - '!features/telegram_adapter.feature'
             - '!features/vault_adapter.feature'
             - '!features/app_utils.feature'
             - '!features/base_config.feature'
@@ -362,6 +367,7 @@ jobs:
             features/scylladb_adapter.feature
             features/temporal_adapter.feature
             features/temporal_schedules_errors.feature
+            features/telegram_adapter.feature
             features/vault_adapter.feature
             features/vault_adapter_apm.feature
             features/minio_adapter_apm.feature
@@ -464,6 +470,10 @@ jobs:
           name: Keycloak (FastAPI auth guards)
           features: >-
             features/keycloak_auth_guards.feature
+        - id: telegram
+          name: Telegram
+          features: >-
+            features/telegram_adapter.feature
         - id: light_sql
           name: MinIO, Vault, email and SQL (PostgreSQL, MySQL, SQLite)
           features: >-

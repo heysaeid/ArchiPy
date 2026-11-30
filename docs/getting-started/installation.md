@@ -86,6 +86,7 @@ package (see [Adapter extras and workspace packages](#adapter-extras-and-workspa
 | `archipy[kafka]`                | Kafka producer/consumer adapter (`archipy-kafka`: confluent-kafka); workspace        | Sync, async |
 | `archipy[vault]`                | HashiCorp Vault adapter (`archipy-vault`: hvac); workspace                           | Sync        |
 | `archipy[temporalio]`           | Temporal workflow adapter (`archipy-temporal`: temporalio); workspace                | Async       |
+| `archipy[telegram]`             | Telegram Bot API adapter (`archipy-telegram`: httpx2); workspace                     | Async       |
 | `archipy[parsian-ipg]`          | Parsian payment gateway (`archipy-parsian-ipg[sync]`: zeep, requests); workspace     | Sync        |
 | `archipy[parsian-ipg-async]`    | Parsian payment gateway (`archipy-parsian-ipg[async]`: zeep, httpx2); workspace      | Async       |
 | `archipy[saman-ipg]`            | Saman payment gateway (`archipy-saman-ipg`: httpx2); workspace                       | Sync, async |

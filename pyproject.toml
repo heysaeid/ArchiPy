@@ -64,6 +64,7 @@ sqlalchemy-async = [
 starrocks = ["archipy-starrocks[sync]==0.1.0"]  # Pinned to core version on publish flow!
 starrocks-async = ["archipy-starrocks[async]==0.1.0"]  # Pinned to core version on publish flow!
 temporalio = ["archipy-temporal==0.1.0"]  # Pinned to core version on publish flow!
+telegram = ["archipy-telegram==0.1.0"]  # Pinned to core version on publish flow!
 testcontainers = ["testcontainers[elasticsearch, minio, mysql, vault]>=4.15.0"]
 vault = ["archipy-vault==0.1.0"]  # Pinned to core version on publish flow!
 
@@ -104,6 +105,7 @@ archipy-keycloak = { workspace = true }
 archipy-minio = { workspace = true }
 archipy-scylladb = { workspace = true }
 archipy-temporal = { workspace = true }
+archipy-telegram = { workspace = true }
 archipy-vault = { workspace = true }
 archipy-postgres = { workspace = true }
 archipy-mysql = { workspace = true }
@@ -207,7 +209,7 @@ lint.select = [
 lint.ignore = []
 
 # Define source directories
-src = ["archipy", "packages/redis", "packages/elasticsearch", "packages/kafka", "packages/keycloak", "packages/minio", "packages/scylladb", "packages/temporal", "packages/vault", "packages/postgres", "packages/mysql", "packages/sqlite", "packages/starrocks", "packages/parsian-ipg", "packages/saman-ipg"]
+src = ["archipy", "packages/redis", "packages/elasticsearch", "packages/kafka", "packages/keycloak", "packages/minio", "packages/scylladb", "packages/temporal", "packages/telegram", "packages/vault", "packages/postgres", "packages/mysql", "packages/sqlite", "packages/starrocks", "packages/parsian-ipg", "packages/saman-ipg"]
 
 exclude = [
     "features/*",
@@ -273,6 +275,8 @@ docstring-code-line-length = "dynamic"
 "archipy/adapters/email/adapters.py" = ["PLC0415", "PLR0913", "PLR0917"]  # Email adapter mirrors SMTP send arity; lazy optional OpenTelemetry import for SMTP spans
 "packages/kafka/archipy/adapters/kafka/adapters.py" = ["PLC0415"]  # Lazy optional OpenTelemetry import to end consume spans
 "packages/minio/archipy/adapters/minio/ports.py" = ["PLR0913", "PLR0917"]  # MinIO/S3 port mirrors boto operation arity
+"packages/telegram/archipy/adapters/telegram/ports.py" = ["PLR0913", "PLR0917"]  # Bot API port mirrors Bot API method arity
+"packages/telegram/archipy/adapters/telegram/adapters.py" = ["PLR0913", "PLR0917"]  # Bot API adapter mirrors Bot API method arity
 "archipy/helpers/utils/datetime_utils.py" = ["PLR0913", "PLR0917"]  # Datetime helper public API arity
 "archipy/helpers/utils/string_utils.py" = ["PLR0913"]  # Persian normalization flag arity
 "archipy/helpers/utils/rate_limit_utils.py" = ["PLR0913", "PLR0917"]  # Rate-limit window computation arity

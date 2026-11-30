@@ -80,6 +80,15 @@ DTOs for composing email messages including recipients, subject, body, and attac
       heading_level: 3
       show_source: false
 
+## Telegram DTOs
+
+Typed Telegram Bot API objects for users, chats, messages, media, updates, webhooks, and files.
+
+::: archipy.models.dtos.telegram_dtos
+    options:
+      heading_level: 3
+      show_source: false
+
 ## Rate Limit Window DTO
 
 DTO for a single rate-limit tier: maximum calls within a time window.

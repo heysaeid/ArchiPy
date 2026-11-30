@@ -21,9 +21,9 @@ __lazy_modules__ = [
     "archipy.configs.sections.redis",
     "archipy.configs.sections.scylladb",
     "archipy.configs.sections.sqlalchemy",
+    "archipy.configs.sections.telegram",
     "archipy.configs.sections.temporal",
-    "archipy.configs.sections.uvicorn",
-    "archipy.configs.sections.vault",
+    "archipy.configs.sections.uvicorn",    "archipy.configs.sections.vault",
 ]
 
 from archipy.configs.sections.auth import (
@@ -85,6 +85,9 @@ from archipy.configs.sections.sqlalchemy import (
     _extract_postgres_auth_from_url,  # noqa: F401
     _extract_postgres_host_port_from_url,  # noqa: F401
 )
+from archipy.configs.sections.telegram import (
+    TelegramConfig,
+)
 from archipy.configs.sections.temporal import (
     TemporalConfig,
 )
@@ -121,6 +124,7 @@ __all__ = [
     "SamanShaparakConfig",
     "ScyllaDBConfig",
     "StarRocksSQLAlchemyConfig",
+    "TelegramConfig",
     "TemporalConfig",
     "UvicornConfig",
     "VaultConfig",

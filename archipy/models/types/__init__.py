@@ -8,6 +8,13 @@ from .owner_type import OwnerType
 from .persian_digit_type import ENGLISH_TO_PERSIAN_DIGITS_TABLE, PersianDigitType
 from .redis_search_types import JsonValue, RedisIndexType
 from .sort_order_type import SortOrderType
+from .telegram_types import (
+    TelegramChatAction,
+    TelegramChatId,
+    TelegramChatType,
+    TelegramJsonValue,
+    TelegramParseMode,
+)
 from .time_interval_unit_type import TimeIntervalUnitType
 
 __all__ = [
@@ -20,6 +27,11 @@ __all__ = [
     "PersianDigitType",
     "RedisIndexType",
     "SortOrderType",
+    "TelegramChatAction",
+    "TelegramChatId",
+    "TelegramChatType",
+    "TelegramJsonValue",
+    "TelegramParseMode",
     "TimeIntervalUnitType",
     "TokenExchangeTokenType",
 ]

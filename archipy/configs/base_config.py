@@ -51,6 +51,7 @@ from archipy.configs.config_template import (
     SQLAlchemyConfig,
     SQLiteSQLAlchemyConfig,
     StarRocksSQLAlchemyConfig,
+    TelegramConfig,
     TemporalConfig,
     UvicornConfig,
     VaultConfig,
@@ -106,6 +107,7 @@ class BaseConfig[R](BaseSettings):
         SQLALCHEMY (SQLAlchemyConfig): Database ORM configuration
         SQLITE_SQLALCHEMY (SqliteSQLAlchemyConfig): SQLite SQLAlchemy configuration
         STARROCKS_SQLALCHEMY (StarrocksSQLAlchemyConfig): Starrocks SQLAlchemy configuration
+        TELEGRAM (TelegramConfig): Telegram Bot API configuration
         TEMPORAL (TemporalConfig): Temporal workflow orchestration configuration
         UVICORN (UvicornConfig): Uvicorn server settings
         VAULT (VaultConfig): HashiCorp Vault connection and secrets settings
@@ -225,6 +227,7 @@ class BaseConfig[R](BaseSettings):
     POSTGRES_SQLALCHEMY: PostgresSQLAlchemyConfig = PostgresSQLAlchemyConfig()
     MYSQL_SQLALCHEMY: MySQLSQLAlchemyConfig = MySQLSQLAlchemyConfig()
     SQLITE_SQLALCHEMY: SQLiteSQLAlchemyConfig = SQLiteSQLAlchemyConfig()
+    TELEGRAM: TelegramConfig = TelegramConfig()
     TEMPORAL: TemporalConfig = TemporalConfig()
     UVICORN: UvicornConfig = UvicornConfig()
     VAULT: VaultConfig = VaultConfig()
