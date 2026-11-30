@@ -60,7 +60,7 @@ config = TelegramConfig(
 
 ## Basic Usage
 
-### Initializing the adapter
+### Initializing the Adapter
 
 Use the adapter as an async context manager so the HTTP client is closed deterministically.
 
@@ -76,7 +76,7 @@ async with TelegramBotAdapter() as bot:
     logger.info("Connected as @%s", me.username)
 ```
 
-### Sending messages
+### Sending Messages
 
 ```python
 from archipy.models.types import TelegramParseMode
@@ -104,7 +104,7 @@ keyboard = {
 await bot.send_message(123456789, "Ship release 6.2.2?", reply_markup=keyboard)
 ```
 
-### Sending files
+### Sending Files
 
 A string is treated as a Telegram `file_id` or URL. Use a `Path` for a local upload or pass raw bytes.
 
@@ -115,7 +115,7 @@ await bot.send_photo(123456789, Path("chart.png"), caption="Weekly traffic")
 await bot.send_document(123456789, Path("report.pdf"), caption="Quarterly report")
 ```
 
-### Receiving updates with long polling
+### Receiving Updates with Long Polling
 
 ```python
 async with TelegramBotAdapter() as bot:
@@ -131,7 +131,7 @@ async with TelegramBotAdapter() as bot:
 > **Tip:** Long polling is convenient for development. For production, prefer a webhook so updates arrive without a
 > persistent polling connection.
 
-### Receiving updates with a webhook
+### Receiving Updates with a Webhook
 
 ```python
 await bot.set_webhook(
@@ -145,7 +145,7 @@ logger.info("Webhook %s has %s pending updates", info.url, info.pending_update_c
 
 Verify the `X-Telegram-Bot-Api-Secret-Token` header in your webhook endpoint before parsing the update.
 
-### Answering callback queries
+### Answering Callback Queries
 
 ```python
 for update in await bot.get_updates(timeout=0):
@@ -154,7 +154,7 @@ for update in await bot.get_updates(timeout=0):
         await bot.answer_callback_query(query.id, text="Saved", show_alert=False)
 ```
 
-### Downloading files
+### Downloading Files
 
 ```python
 from archipy.models.errors import FileTooLargeError
@@ -167,7 +167,7 @@ except FileTooLargeError as error:
 
 ## Advanced Usage
 
-### Calling other Bot API methods
+### Calling Other Bot API Methods
 
 Methods without a typed wrapper remain available through `call_method`:
 
@@ -179,7 +179,7 @@ commands = [
 await bot.call_method("setMyCommands", {"commands": commands})
 ```
 
-### Error mapping
+### Error Mapping
 
 | Bot API failure | ArchiPy error |
 |-----------------|---------------|
@@ -198,6 +198,13 @@ The token is part of the Bot API URL, so keep `httpx2` logging at `WARNING` or h
 
 > **Note:** The adapter does not retry automatically: a retried send could duplicate a message if the response was
 > lost. Catch `RateLimitExceededError` and wait for its `retry_after` before deciding whether to retry.
+
+### Scope
+
+The adapter is async-only and wraps the Bot API from `httpx2.AsyncClient`. Typed methods cover bot identity, updates,
+webhooks, text and document/photo messages, callback queries, and downloads. Methods without a typed wrapper are
+available through `call_method`. Its typed methods accept Bot API arguments directly rather than request DTOs,
+because Telegram sends most parameters as optional method arguments. A synchronous client is not provided.
 
 ## See Also
 

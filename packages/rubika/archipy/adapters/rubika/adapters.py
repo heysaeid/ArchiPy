@@ -97,22 +97,22 @@ def _unwrap(response: httpx2.Response, method: str) -> dict[str, object]:
     except ValueError as e:
         raise BadGatewayError(
             gateway=_API_RESOURCE,
-            additional_data={"method": method, "reason": "invalid JSON response"},
+            additional_data={"operation": method, "reason": "invalid JSON response"},
         ) from e
     if not isinstance(body, Mapping):
         raise BadGatewayError(
             gateway=_API_RESOURCE,
-            additional_data={"method": method, "reason": "response is not an object"},
+            additional_data={"operation": method, "reason": "response is not an object"},
         )
     if str(body.get("status", "")).upper() != _API_OK:
-        raise FailedPreconditionError(additional_data={"method": method, **_api_error_details(body)})
+        raise FailedPreconditionError(additional_data={"operation": method, **_api_error_details(body)})
     data = body.get("data")
     if data is None:
         return {}
     if not isinstance(data, Mapping):
         raise BadGatewayError(
             gateway=_API_RESOURCE,
-            additional_data={"method": method, "reason": "response data is not an object"},
+            additional_data={"operation": method, "reason": "response data is not an object"},
         )
     return dict(data)
 
@@ -124,16 +124,16 @@ def _validate[ModelT: BaseModel](model: type[ModelT], data: Mapping[str, object]
     except ValidationError as e:
         raise BadGatewayError(
             gateway=_API_RESOURCE,
-            additional_data={"method": method, "reason": "unexpected response shape"},
+            additional_data={"operation": method, "reason": "unexpected response shape"},
         ) from e
 
 
-def _map_status_error(error: httpx2.HTTPStatusError, resource: str) -> BaseError:
+def _map_status_error(error: httpx2.HTTPStatusError, resource: str, method: str) -> BaseError:
     """Map an HTTP error from Rubika to an ArchiPy error."""
     status_code = error.response.status_code
     retry_after_header = error.response.headers.get("Retry-After")
     retry_after = int(retry_after_header) if retry_after_header and retry_after_header.isdigit() else None
-    details: dict[str, object] = {"status_code": status_code}
+    details: dict[str, object] = {"operation": method, "status_code": status_code}
     if status_code == HTTPStatus.UNAUTHORIZED:
         return InvalidTokenError(additional_data=details)
     if status_code == HTTPStatus.FORBIDDEN:
@@ -223,15 +223,15 @@ class RubikaBotAdapter(RubikaBotPort):
             return _unwrap(response, method)
         except httpx2.HTTPStatusError as e:
             # httpx embeds the request URL (and therefore the token) in this exception's message.
-            raise _map_status_error(e, _API_RESOURCE) from None
+            raise _map_status_error(e, _API_RESOURCE, method) from None
         except httpx2.TimeoutException:
-            raise ConnectionTimeoutError(service=_API_RESOURCE, additional_data={"method": method}) from None
+            raise ConnectionTimeoutError(service=_API_RESOURCE, additional_data={"operation": method}) from None
         except httpx2.RequestError:
-            raise NetworkError(service=_API_RESOURCE, additional_data={"method": method}) from None
+            raise NetworkError(service=_API_RESOURCE, additional_data={"operation": method}) from None
         except BaseError:
             raise
         except Exception as e:
-            raise InternalError(additional_data={"method": method}) from e
+            raise InternalError(additional_data={"operation": method}) from e
 
     def get_me(self) -> RubikaBot:
         """Return the profile of the authenticated bot."""
@@ -354,11 +354,13 @@ class RubikaBotAdapter(RubikaBotPort):
             response.raise_for_status()
             return _validate(FileIdResponseDTO, _unwrap(response, "uploadFile"), "uploadFile")
         except httpx2.HTTPStatusError as e:
-            raise _map_status_error(e, _UPLOAD_RESOURCE) from None
+            raise _map_status_error(e, _UPLOAD_RESOURCE, "uploadFile") from None
         except httpx2.TimeoutException:
-            raise ConnectionTimeoutError(service=_UPLOAD_RESOURCE) from None
+            raise ConnectionTimeoutError(
+                service=_UPLOAD_RESOURCE, additional_data={"operation": "uploadFile"}
+            ) from None
         except httpx2.RequestError:
-            raise NetworkError(service=_UPLOAD_RESOURCE) from None
+            raise NetworkError(service=_UPLOAD_RESOURCE, additional_data={"operation": "uploadFile"}) from None
         except BaseError:
             raise
         except Exception as e:
@@ -433,15 +435,15 @@ class AsyncRubikaBotAdapter(AsyncRubikaBotPort):
             return _unwrap(response, method)
         except httpx2.HTTPStatusError as e:
             # httpx embeds the request URL (and therefore the token) in this exception's message.
-            raise _map_status_error(e, _API_RESOURCE) from None
+            raise _map_status_error(e, _API_RESOURCE, method) from None
         except httpx2.TimeoutException:
-            raise ConnectionTimeoutError(service=_API_RESOURCE, additional_data={"method": method}) from None
+            raise ConnectionTimeoutError(service=_API_RESOURCE, additional_data={"operation": method}) from None
         except httpx2.RequestError:
-            raise NetworkError(service=_API_RESOURCE, additional_data={"method": method}) from None
+            raise NetworkError(service=_API_RESOURCE, additional_data={"operation": method}) from None
         except BaseError:
             raise
         except Exception as e:
-            raise InternalError(additional_data={"method": method}) from e
+            raise InternalError(additional_data={"operation": method}) from e
 
     async def get_me(self) -> RubikaBot:
         """Return the profile of the authenticated bot."""
@@ -571,11 +573,13 @@ class AsyncRubikaBotAdapter(AsyncRubikaBotPort):
             response.raise_for_status()
             return _validate(FileIdResponseDTO, _unwrap(response, "uploadFile"), "uploadFile")
         except httpx2.HTTPStatusError as e:
-            raise _map_status_error(e, _UPLOAD_RESOURCE) from None
+            raise _map_status_error(e, _UPLOAD_RESOURCE, "uploadFile") from None
         except httpx2.TimeoutException:
-            raise ConnectionTimeoutError(service=_UPLOAD_RESOURCE) from None
+            raise ConnectionTimeoutError(
+                service=_UPLOAD_RESOURCE, additional_data={"operation": "uploadFile"}
+            ) from None
         except httpx2.RequestError:
-            raise NetworkError(service=_UPLOAD_RESOURCE) from None
+            raise NetworkError(service=_UPLOAD_RESOURCE, additional_data={"operation": "uploadFile"}) from None
         except BaseError:
             raise
         except Exception as e:

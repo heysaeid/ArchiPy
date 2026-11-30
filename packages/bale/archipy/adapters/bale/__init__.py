@@ -1,4 +1,4 @@
-"""Bale Messenger bot adapter."""
+"""Bale bot adapter package."""
 
 __lazy_modules__ = ["archipy.adapters.bale.adapters"]
 

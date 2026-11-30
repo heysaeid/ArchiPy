@@ -1,4 +1,4 @@
-"""Request DTOs for the Bale Messenger Bot API."""
+"""Request DTOs for the Bale Bot API."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Data transfer objects for the Telegram Bot API."""
+"""Models for the Telegram Bot API."""
 
 from __future__ import annotations
 

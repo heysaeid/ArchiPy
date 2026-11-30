@@ -14,7 +14,6 @@ implementation).
 | Adapter                                 | Description                                                          |
 |-----------------------------------------|----------------------------------------------------------------------|
 | [Base SQLAlchemy](base.md)              | Shared SQLAlchemy session management and base CRUD adapter           |
-| [Bale](bale.md)                         | Bale Messenger Bot API adapter (sync and async)                      |
 | [Redis](redis.md)                       | Redis cache, pub/sub, and RediSearch adapter                         |
 | [PostgreSQL](postgres.md)               | PostgreSQL database adapter via SQLAlchemy                           |
 | [MySQL](mysql.md)                       | MySQL database adapter via SQLAlchemy                                |
@@ -26,11 +25,12 @@ implementation).
 | [ScyllaDB](scylladb.md)                 | ScyllaDB/Cassandra wide-column store adapter                         |
 | [Elasticsearch](elasticsearch.md)       | Elasticsearch search engine adapter                                  |
 | [Temporal](temporal.md)                 | Temporal workflow orchestration adapter                              |
-| [Telegram](telegram.md)                 | Telegram Bot API bot messaging, updates, webhooks and files adapter  |
 | [Vault](vault.md)                       | HashiCorp Vault secrets, leases, and transit adapter                 |
 | [Email](email.md)                       | Email service adapter                                                |
-| [Payment Gateways](payment_gateways.md) | Internet payment gateway adapters (Parsian Shaparak, Saman Shaparak) |
+| [Bale](bale.md)                         | Bale Messenger Bot API adapter (sync and async)                      |
 | [Rubika](rubika.md)                     | Rubika messaging bot adapter (Bot API v3)                            |
+| [Telegram](telegram.md)                 | Telegram Bot API bot messaging, updates, webhooks and files adapter  |
+| [Payment Gateways](payment_gateways.md) | Internet payment gateway adapters (Parsian Shaparak, Saman Shaparak) |
 
 ## Source Code
 
@@ -44,7 +44,6 @@ package per adapter)
 | Adapter          | Status    | Notes            |
 |------------------|-----------|------------------|
 | Base SQLAlchemy  | 🟢 Stable | Production-ready |
-| Bale             | 🟡 Beta   | API may change   |
 | Redis            | 🟢 Stable | Production-ready |
 | PostgreSQL       | 🟢 Stable | Production-ready |
 | MySQL            | 🟢 Stable | Production-ready |
@@ -56,8 +55,9 @@ package per adapter)
 | ScyllaDB         | 🟢 Stable | Production-ready |
 | Elasticsearch    | 🟢 Stable | Production-ready |
 | Temporal         | 🟢 Stable | Production-ready |
-| Telegram         | 🟡 Beta   | API may change   |
 | Vault            | 🟢 Stable | Production-ready |
 | Email            | 🟢 Stable | Production-ready |
-| Payment Gateways | 🟢 Stable | Production-ready |
+| Bale             | 🟡 Beta   | API may change   |
 | Rubika           | 🟡 Beta   | API may change   |
+| Telegram         | 🟡 Beta   | API may change   |
+| Payment Gateways | 🟢 Stable | Production-ready |

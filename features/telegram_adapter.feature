@@ -1,4 +1,4 @@
-@telegram @async @unit
+@unit @telegram
 Feature: Telegram bot adapter
 
   Scenario: Read the bot identity

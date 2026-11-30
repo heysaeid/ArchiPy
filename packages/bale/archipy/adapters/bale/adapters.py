@@ -106,7 +106,7 @@ def _get_proxy(proxies: dict[str, str] | None) -> str | None:
 
 
 def _error_for(status: int, method: str, description: str | None, retry_after: int | None) -> BaseError:
-    details: dict[str, object] = {"method": method}
+    details: dict[str, object] = {"operation": method, "status_code": status}
     if description:
         details["description"] = description
     if status == HTTPStatus.UNAUTHORIZED:
@@ -138,7 +138,7 @@ def _parse_response(response: httpx2.Response, method: str) -> object:
             raise _error_for(response.status_code, method, None, None) from None
         raise BadGatewayError(
             gateway=_API_RESOURCE,
-            additional_data={"method": method, "reason": "invalid_response"},
+            additional_data={"operation": method, "reason": "invalid_response"},
         ) from None
 
     if response.status_code >= HTTPStatus.BAD_REQUEST and envelope.ok:
@@ -158,7 +158,7 @@ def _require_bool(result: object, method: str) -> bool:
     if not isinstance(result, bool):
         raise BadGatewayError(
             gateway=_API_RESOURCE,
-            additional_data={"method": method, "reason": "invalid_response"},
+            additional_data={"operation": method, "reason": "invalid_response"},
         )
     return result
 
@@ -169,7 +169,7 @@ def _validated_model[ModelT: BaseModel](model: type[ModelT], result: object, met
     except ValidationError as e:
         raise BadGatewayError(
             gateway=_API_RESOURCE,
-            additional_data={"method": method, "reason": "invalid_response"},
+            additional_data={"operation": method, "reason": "invalid_response"},
         ) from e
 
 
@@ -179,7 +179,7 @@ def _validated[ResultT](adapter: TypeAdapter[ResultT], result: object, method: s
     except ValidationError as e:
         raise BadGatewayError(
             gateway=_API_RESOURCE,
-            additional_data={"method": method, "reason": "invalid_response"},
+            additional_data={"operation": method, "reason": "invalid_response"},
         ) from e
 
 
@@ -257,7 +257,6 @@ class BaleBotAdapter(BaleBotPort):
             timeout=configs.TIMEOUT,
             transport=transport,
         )
-        logger.info("BaleBotAdapter initialized")
 
     def close(self) -> None:
         """Close the underlying HTTP client and release its connections."""
@@ -283,6 +282,7 @@ class BaleBotAdapter(BaleBotPort):
         data: Mapping[str, str] | None = None,
         files: Mapping[str, tuple[str, bytes, str]] | None = None,
     ) -> object:
+        logger.debug("Bale API call: method=%s", method)
         try:
             response = self._client.post(
                 f"{self._api_base}/{method}",
@@ -292,18 +292,19 @@ class BaleBotAdapter(BaleBotPort):
             )
         except httpx2.TimeoutException:
             # httpx embeds the request URL (and therefore the token) in its exceptions.
-            raise ConnectionTimeoutError(service=_API_RESOURCE, additional_data={"method": method}) from None
+            raise ConnectionTimeoutError(service=_API_RESOURCE, additional_data={"operation": method}) from None
         except httpx2.RequestError:
-            raise NetworkError(service=_API_RESOURCE, additional_data={"method": method}) from None
+            raise NetworkError(service=_API_RESOURCE, additional_data={"operation": method}) from None
         return _parse_response(response, method)
 
     def _download(self, url: str, method: str) -> bytes:
+        logger.debug("Bale API call: method=%s", method)
         try:
             response = self._client.get(url)
         except httpx2.TimeoutException:
-            raise ConnectionTimeoutError(service=_API_RESOURCE, additional_data={"method": method}) from None
+            raise ConnectionTimeoutError(service=_API_RESOURCE, additional_data={"operation": method}) from None
         except httpx2.RequestError:
-            raise NetworkError(service=_API_RESOURCE, additional_data={"method": method}) from None
+            raise NetworkError(service=_API_RESOURCE, additional_data={"operation": method}) from None
         if response.status_code >= HTTPStatus.BAD_REQUEST:
             raise _error_for(response.status_code, method, None, None)
         return response.content
@@ -630,7 +631,6 @@ class AsyncBaleBotAdapter(AsyncBaleBotPort):
             timeout=configs.TIMEOUT,
             transport=transport,
         )
-        logger.info("AsyncBaleBotAdapter initialized")
 
     async def aclose(self) -> None:
         """Close the underlying HTTP client and release its connections."""
@@ -656,6 +656,7 @@ class AsyncBaleBotAdapter(AsyncBaleBotPort):
         data: Mapping[str, str] | None = None,
         files: Mapping[str, tuple[str, bytes, str]] | None = None,
     ) -> object:
+        logger.debug("Bale API call: method=%s", method)
         try:
             response = await self._client.post(
                 f"{self._api_base}/{method}",
@@ -665,18 +666,19 @@ class AsyncBaleBotAdapter(AsyncBaleBotPort):
             )
         except httpx2.TimeoutException:
             # httpx embeds the request URL (and therefore the token) in its exceptions.
-            raise ConnectionTimeoutError(service=_API_RESOURCE, additional_data={"method": method}) from None
+            raise ConnectionTimeoutError(service=_API_RESOURCE, additional_data={"operation": method}) from None
         except httpx2.RequestError:
-            raise NetworkError(service=_API_RESOURCE, additional_data={"method": method}) from None
+            raise NetworkError(service=_API_RESOURCE, additional_data={"operation": method}) from None
         return _parse_response(response, method)
 
     async def _download(self, url: str, method: str) -> bytes:
+        logger.debug("Bale API call: method=%s", method)
         try:
             response = await self._client.get(url)
         except httpx2.TimeoutException:
-            raise ConnectionTimeoutError(service=_API_RESOURCE, additional_data={"method": method}) from None
+            raise ConnectionTimeoutError(service=_API_RESOURCE, additional_data={"operation": method}) from None
         except httpx2.RequestError:
-            raise NetworkError(service=_API_RESOURCE, additional_data={"method": method}) from None
+            raise NetworkError(service=_API_RESOURCE, additional_data={"operation": method}) from None
         if response.status_code >= HTTPStatus.BAD_REQUEST:
             raise _error_for(response.status_code, method, None, None)
         return response.content

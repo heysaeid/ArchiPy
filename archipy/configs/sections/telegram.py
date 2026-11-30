@@ -4,7 +4,7 @@ from pydantic import BaseModel, ConfigDict, Field, HttpUrl, SecretStr
 
 
 class TelegramConfig(BaseModel):
-    """Configuration settings for the Telegram Bot API adapter.
+    """Configuration for the Telegram Bot API adapter.
 
     Controls the bot token, Bot API endpoint, request timeouts, transport
     settings, and upload/download limits.

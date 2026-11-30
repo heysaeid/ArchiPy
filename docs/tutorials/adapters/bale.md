@@ -265,9 +265,9 @@ The adapter never retries automatically; retry policy belongs to the application
 ### Scope
 
 The adapter covers the core bot surface: identity, long polling, webhooks, text and media messages, edits, deletes,
-callbacks, file download, chat lookup, and the command menu. Sticker management, group administration, forum topic
-management, media groups, and wallet payments are not exposed yet; payment update types are still modeled so
-`BaleUpdateDTO` can parse them without losing data.
+callbacks, file download, chat lookup, and the command menu. Multi-parameter operations take typed request DTOs.
+Sticker management, group administration, forum topic management, media groups, and wallet payments are not exposed
+yet; payment update types are still modeled so `BaleUpdateDTO` can parse them without losing data.
 
 ## See Also
 

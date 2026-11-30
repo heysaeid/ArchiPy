@@ -1,4 +1,4 @@
-"""Inbound models for the Bale Messenger Bot API."""
+"""Models for the Bale Bot API."""
 
 from __future__ import annotations
 

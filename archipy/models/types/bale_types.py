@@ -1,4 +1,4 @@
-"""Bale Messenger Bot API type definitions."""
+"""Bale Bot API type definitions."""
 
 from enum import StrEnum
 

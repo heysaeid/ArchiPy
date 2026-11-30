@@ -34,6 +34,10 @@ RUBIKA__PROXIES=
 `RUBIKA__PROXIES` accepts a mapping such as `{"https": "http://proxy:8080"}`; HTTPS is preferred, then HTTP,
 then SOCKS5.
 
+> **Warning:** The bot token is part of every Rubika request URL. Keep `httpx2` logging at `WARNING` or higher in
+> production so the token never reaches application logs.
+
+
 ### Direct Configuration
 
 ```python
@@ -252,6 +256,12 @@ The bot must be an admin to read all group messages or to ban members.
 | Malformed or unexpected response | `BadGatewayError` |
 
 API-level failures keep the Rubika `error_code` and `error_message` in `additional_data`.
+
+### Scope
+
+The adapter is transport only: it covers the public Rubika Bot API, including requests, responses, files, keypads, and
+webhook payload parsing. Multi-parameter operations take typed request DTOs. Long-polling loops, command routing, and
+bot state belong to the application.
 
 ## See Also
 

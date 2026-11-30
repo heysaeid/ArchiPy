@@ -5,6 +5,7 @@ from __future__ import annotations
 __lazy_modules__ = ["archipy.configs.base_config"]
 
 import json
+import logging
 import mimetypes
 import urllib.parse
 from http import HTTPStatus
@@ -54,6 +55,8 @@ MAX_WEBHOOK_CERTIFICATE_SIZE = 3 * 1024 * 1024
 MAX_LONG_POLL_TIMEOUT = 50
 MAX_UPDATES_PER_REQUEST = 100
 MAX_WEBHOOK_SECRET_LENGTH = 256
+
+logger = logging.getLogger(__name__)
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -624,6 +627,7 @@ class TelegramBotAdapter(TelegramBotPort):
             NotFoundError: If the file is no longer available.
             NetworkError: If the file cannot be downloaded.
         """
+        logger.debug("Telegram API call: method=downloadFile")
         file = await self.get_file(file_id)
         if not file.file_path:
             raise NotFoundError(
@@ -657,9 +661,10 @@ class TelegramBotAdapter(TelegramBotPort):
             raise ConnectionTimeoutError(
                 service="Telegram",
                 timeout=int(self.config.DOWNLOAD_TIMEOUT),
+                additional_data={"operation": "downloadFile"},
             ) from None
         except httpx2.TransportError:
-            raise NetworkError(service="Telegram") from None
+            raise NetworkError(service="Telegram", additional_data={"operation": "downloadFile"}) from None
         return bytes(content)
 
     @override
@@ -699,6 +704,7 @@ class TelegramBotAdapter(TelegramBotPort):
         request_timeout: float | None = None,
     ) -> TelegramJsonValue:
         """Call a Bot API method and return its ``result`` value."""
+        logger.debug("Telegram API call: method=%s", method)
         url = f"{self._api_url}/{method}"
         timeout = (
             httpx2.Timeout(request_timeout) if request_timeout is not None else httpx2.Timeout(self.config.TIMEOUT)
@@ -711,9 +717,13 @@ class TelegramBotAdapter(TelegramBotPort):
                 response = await self._client.post(url, json=dict(payload or {}), timeout=timeout)
         except httpx2.TimeoutException:
             # httpx embeds the request URL (and therefore the token) in its exceptions.
-            raise ConnectionTimeoutError(service="Telegram", timeout=int(self.config.TIMEOUT)) from None
+            raise ConnectionTimeoutError(
+                service="Telegram",
+                timeout=int(self.config.TIMEOUT),
+                additional_data={"operation": method},
+            ) from None
         except httpx2.TransportError:
-            raise NetworkError(service="Telegram") from None
+            raise NetworkError(service="Telegram", additional_data={"operation": method}) from None
         return self._decode_response(method, response)
 
     def _decode_response(self, method: str, response: httpx2.Response) -> TelegramJsonValue:
@@ -753,6 +763,7 @@ class TelegramBotAdapter(TelegramBotPort):
         """Map a Bot API error to an ArchiPy domain error."""
         details = {
             "operation": method,
+            "status_code": error_code,
             "telegram_error_code": error_code,
             "description": description,
         }
@@ -787,7 +798,7 @@ class TelegramBotAdapter(TelegramBotPort):
             return
         retry_after_header = response.headers.get("Retry-After")
         retry_after = int(retry_after_header) if retry_after_header and retry_after_header.isdigit() else None
-        details = {"operation": "downloadFile", "telegram_error_code": status}
+        details = {"operation": "downloadFile", "status_code": status, "telegram_error_code": status}
         if status == HTTPStatus.UNAUTHORIZED:
             raise InvalidTokenError(additional_data=details)
         if status == HTTPStatus.FORBIDDEN:

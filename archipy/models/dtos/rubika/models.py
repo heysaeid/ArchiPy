@@ -1,4 +1,4 @@
-"""Payload models for the Rubika Bot API."""
+"""Models for the Rubika Bot API."""
 
 from __future__ import annotations
 

@@ -146,6 +146,7 @@ class RubikaBotPort(ABC):
     @abstractmethod
     def close(self) -> None:
         """Close the underlying HTTP client."""
+        raise NotImplementedError
 
 
 class AsyncRubikaBotPort(ABC):
@@ -262,3 +263,4 @@ class AsyncRubikaBotPort(ABC):
     @abstractmethod
     async def aclose(self) -> None:
         """Close the underlying HTTP client."""
+        raise NotImplementedError

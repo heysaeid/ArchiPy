@@ -1,4 +1,4 @@
-"""Enumerations for the Rubika Bot API."""
+"""Rubika Bot API type definitions."""
 
 from enum import StrEnum
 

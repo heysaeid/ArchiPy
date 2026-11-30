@@ -1,4 +1,4 @@
-"""Data transfer objects for the Bale Messenger Bot API."""
+"""Data transfer objects for the Bale Bot API."""
 
 from archipy.models.dtos.bale.models import (
     BaleAnimationDTO,
