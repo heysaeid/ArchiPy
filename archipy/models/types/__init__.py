@@ -30,6 +30,13 @@ from .rubika_types import (
     RubikaUpdateType,
 )
 from .sort_order_type import SortOrderType
+from .telegram_types import (
+    TelegramChatAction,
+    TelegramChatId,
+    TelegramChatType,
+    TelegramJsonValue,
+    TelegramParseMode,
+)
 from .time_interval_unit_type import TimeIntervalUnitType
 
 __all__ = [
@@ -62,6 +69,11 @@ __all__ = [
     "RubikaPollStatus",
     "RubikaUpdateType",
     "SortOrderType",
+    "TelegramChatAction",
+    "TelegramChatId",
+    "TelegramChatType",
+    "TelegramJsonValue",
+    "TelegramParseMode",
     "TimeIntervalUnitType",
     "TokenExchangeTokenType",
 ]

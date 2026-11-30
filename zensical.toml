@@ -35,6 +35,7 @@ nav = [
             { "Elasticsearch" = "tutorials/adapters/elasticsearch.md" },
             { "Elasticsearch Patterns" = "tutorials/adapters/elasticsearch_patterns.md" },
             { "Temporal" = "tutorials/adapters/temporal.md" },
+            { "Telegram" = "tutorials/adapters/telegram.md" },
             { "Vault" = "tutorials/adapters/vault.md" },
             { "Email" = "tutorials/adapters/email.md" },
             { "Bale" = "tutorials/adapters/bale.md" },
@@ -77,6 +78,7 @@ nav = [
             { "ScyllaDB" = "api_reference/adapters/scylladb.md" },
             { "Elasticsearch" = "api_reference/adapters/elasticsearch.md" },
             { "Temporal" = "api_reference/adapters/temporal.md" },
+            { "Telegram" = "api_reference/adapters/telegram.md" },
             { "Vault" = "api_reference/adapters/vault.md" },
             { "Email" = "api_reference/adapters/email.md" },
             { "Bale" = "api_reference/adapters/bale.md" },
@@ -258,6 +260,7 @@ paths = [
     "packages/sqlite",
     "packages/starrocks",
     "packages/temporal",
+    "packages/telegram",
     "packages/vault",
 ]
 

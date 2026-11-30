@@ -40,6 +40,9 @@ area:starrocks:
 area:temporal:
   - changed-files:
       - any-glob-to-any-file: "packages/temporal/**"
+area:telegram:
+  - changed-files:
+      - any-glob-to-any-file: "packages/telegram/**"
 area:vault:
   - changed-files:
       - any-glob-to-any-file: "packages/vault/**"
