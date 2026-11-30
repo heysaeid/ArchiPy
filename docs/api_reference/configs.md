@@ -203,6 +203,13 @@ options:
 show_root_toc_entry: false
 heading_level: 3
 
+### Messaging Configs
+
+::: archipy.configs.config_template.RubikaBotConfig
+options:
+show_root_toc_entry: false
+heading_level: 3
+
 ### Payment Configs
 
 ::: archipy.configs.config_template.ParsianShaparakConfig

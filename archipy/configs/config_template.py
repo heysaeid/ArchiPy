@@ -14,6 +14,7 @@ __lazy_modules__ = [
     "archipy.configs.sections.grpc",
     "archipy.configs.sections.kafka",
     "archipy.configs.sections.keycloak",
+    "archipy.configs.sections.messaging",
     "archipy.configs.sections.minio",
     "archipy.configs.sections.otel",
     "archipy.configs.sections.payment",
@@ -55,6 +56,9 @@ from archipy.configs.sections.kafka import (
 )
 from archipy.configs.sections.keycloak import (
     KeycloakConfig,
+)
+from archipy.configs.sections.messaging import (
+    RubikaBotConfig,
 )
 from archipy.configs.sections.minio import (
     MinioConfig,
@@ -120,6 +124,7 @@ __all__ = [
     "PydanticAIConfig",
     "RedisConfig",
     "RedisMode",
+    "RubikaBotConfig",
     "SQLAlchemyConfig",
     "SQLiteSQLAlchemyConfig",
     "SamanShaparakConfig",

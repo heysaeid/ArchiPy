@@ -80,6 +80,15 @@ DTOs for composing email messages including recipients, subject, body, and attac
       heading_level: 3
       show_source: false
 
+## Rubika DTOs
+
+Payload models for the Rubika Bot API: chats, messages, updates, keypads, metadata, requests, and responses.
+
+::: archipy.models.dtos.rubika
+    options:
+      heading_level: 3
+      show_source: false
+
 ## Rate Limit Window DTO
 
 DTO for a single rate-limit tier: maximum calls within a time window.
